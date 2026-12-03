@@ -18,6 +18,7 @@ class Task:
 
     name = "base"
     ancestor = ""
+    supports_relative = False   # True: engine may settle profits vs the round median
 
     def generate(self, llm, harness, ctx) -> dict | None:
         raise NotImplementedError

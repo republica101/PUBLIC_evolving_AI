@@ -175,8 +175,12 @@ class MockBackend(Backend):
             parent = user.split('"""')[1].strip()
             return parent + f" Focus on niche #{self.rng.randint(1, 999)}."
         if "PRODUCT JUDGE" in system or "VENTURE JUDGE" in system:
-            return json.dumps({"score": round(self.rng.uniform(3, 9.5), 1),
-                               "compliant": True, "issues": []})
+            out = {"score": round(self.rng.uniform(3, 9.5), 1),
+                   "compliant": True, "issues": []}
+            if '"business_model"' in user:
+                out["business_model"] = self.rng.choice(["saas tool", "marketplace", "consumer app"])
+                out["segment"] = self.rng.choice(["developers", "creators"])
+            return json.dumps(out)
         topic = self.rng.choice(self._TOPICS)
         if "online business" in user:
             vocab = [f"w{self.rng.randint(0, 50_000)}" for _ in range(500)]

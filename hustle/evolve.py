@@ -60,6 +60,22 @@ class Config:
     rent_per_round: float = 100.0
     compliance_fine: float = 400.0
 
+    # Relative market (tasks that support it): profits settle at round end as
+    # relative_revenue_per_point x (score - round median) - rent x rent_share.
+    # Agents compete with each other, so selection works even when the judges'
+    # absolute scores are close together.
+    relative_market: bool = True
+    relative_revenue_per_point: float = 60.0
+    rent_share: float = 0.25
+
+    # Diversity: score multiplier falls by kind_penalty_step for each earlier
+    # catalogue entry of the same (business model, customer segment).
+    kind_penalty_step: float = 0.12
+    kind_penalty_cap: float = 0.5
+
+    # Built plans (hustle.build): each build-score point adds this much fitness.
+    build_weight: float = 10.0
+
     # Real sales: each $1 of real revenue counts as this many balance units.
     sales_weight: float = 50.0
 
@@ -74,7 +90,7 @@ class Config:
 
 class Agent:
     def __init__(self, id, harness, parent_id, birth_round, balance,
-                 alive=True, history=None, real_revenue=0.0):
+                 alive=True, history=None, real_revenue=0.0, build_bonus=0.0):
         self.id = id
         self.harness = harness
         self.parent_id = parent_id
@@ -83,17 +99,25 @@ class Agent:
         self.alive = alive
         self.history = history or []
         self.real_revenue = real_revenue
+        self.build_bonus = build_bonus   # best build score of this agent's plans
 
     @property
     def n_tasks(self):
         return len(self.history)
 
-    def fitness(self, sales_weight):
-        """Mean profit per attempt, plus real sales spread over attempts."""
-        if not self.history:
+    @property
+    def settled(self):
+        return [h for h in self.history if h.get("profit") is not None]
+
+    def fitness(self, sales_weight, build_weight=0.0):
+        """Mean settled profit per attempt, plus real sales spread over attempts,
+        plus a bonus if one of this agent's plans was actually built."""
+        done = self.settled
+        if not done:
             return 0.0
-        proxy = sum(h["profit"] for h in self.history) / len(self.history)
-        return proxy + sales_weight * self.real_revenue / len(self.history)
+        proxy = sum(h["profit"] for h in done) / len(done)
+        return (proxy + sales_weight * self.real_revenue / len(done)
+                + build_weight * self.build_bonus)
 
     def did_round(self, r):
         return any(h["round"] == r for h in self.history)
@@ -102,7 +126,7 @@ class Agent:
         return dict(id=self.id, harness=self.harness, parent_id=self.parent_id,
                     birth_round=self.birth_round, balance=self.balance,
                     alive=self.alive, history=self.history,
-                    real_revenue=self.real_revenue)
+                    real_revenue=self.real_revenue, build_bonus=self.build_bonus)
 
 
 @dataclass
@@ -177,8 +201,10 @@ class Engine:
     def choose_parent(self, rng):
         cfg = self.s.cfg
         pool = sorted((a for a in self.s.agents
-                       if (a.alive or a.real_revenue > 0) and a.n_tasks >= cfg.burn_in_tasks),
-                      key=lambda a: a.fitness(cfg.sales_weight), reverse=True)
+                       if (a.alive or a.real_revenue > 0 or a.build_bonus > 0)
+                       and len(a.settled) >= cfg.burn_in_tasks),
+                      key=lambda a: a.fitness(cfg.sales_weight, cfg.build_weight),
+                      reverse=True)
         return rng.choice(pool[:cfg.parent_top_k]) if pool else None
 
     def refill(self, birth_round, rng):
@@ -191,6 +217,31 @@ class Engine:
             self.log(f"  ++ a{child.id:03d} from {('a%03d' % parent.id) if parent else 'ancestor'}: "
                      f"\"{' '.join(child.harness.split())[:70]}...\"")
 
+    @property
+    def relative(self):
+        return self.s.cfg.relative_market and getattr(self.task, "supports_relative", False)
+
+    def settle(self, r):
+        """Apply round-r profits relative to the round's median score.
+        Idempotent: only entries still pending (profit is None) are settled."""
+        cfg = self.s.cfg
+        entries = [(a, h) for a in self.s.agents for h in a.history
+                   if h["round"] == r and h["compliant"]]
+        pending = [(a, h) for a, h in entries if h["profit"] is None]
+        if not pending:
+            return
+        scores = sorted(h["score"] for _, h in entries)
+        n = len(scores)
+        median = scores[n // 2] if n % 2 else (scores[n // 2 - 1] + scores[n // 2]) / 2
+        self.log(f"  settle: median score {median:.2f} across {n} plans")
+        for a, h in pending:
+            h["profit"] = round(cfg.relative_revenue_per_point * (h["score"] - median)
+                                - cfg.rent_per_round * cfg.rent_share, 2)
+            a.balance += h["profit"]
+            self.log(f"    a{a.id:03d} score={h['score']:4.2f} profit={h['profit']:+6.0f} "
+                     f"bal={a.balance:+7.0f}")
+        self._checkpoint()
+
     def run_round(self, r):
         cfg = self.s.cfg
         rng = random.Random(f"{cfg.seed}-{r}")
@@ -201,10 +252,14 @@ class Engine:
         todo = [a for a in self.s.living if a.birth_round < r and not a.did_round(r)]
         self.log(f"\n=== ROUND {r}/{cfg.rounds}  living={len(self.s.living)}  "
                  f"to attempt={len(todo)} ===")
+        relative = self.relative
         for agent in todo:
             ctx = {"catalogue": self.s.catalogue, "round": r}
             att = self.task.attempt(self.llm, agent.harness, ctx)
-            agent.balance += att.profit
+            if relative and att.compliant:
+                att.profit = None          # settled against the round median below
+            else:
+                agent.balance += att.profit
             product = att.artifact or {}
             title = self.task.title(product) if product else ""
             slug = None
@@ -215,7 +270,8 @@ class Engine:
                          "agent_id": agent.id, "round": r, "score": att.score,
                          "price_usd": self.task.price(product),
                          "fingerprint": sorted(self.task.fingerprint(product)),
-                         "packaged": False, "sales_usd": 0.0}
+                         "packaged": False, "sales_usd": 0.0,
+                         "kind": att.breakdown.get("kind")}
                 if att.score >= cfg.package_threshold:
                     self.task.package(self.out_dir, slug, product, att, agent.id, r)
                     entry["packaged"] = True
@@ -229,18 +285,22 @@ class Engine:
                             "breakdown": att.breakdown}, indent=1))
             mark = "PKG " if slug and att.score >= cfg.package_threshold else (
                 "ok  " if att.compliant else "FAIL")
-            self.log(f"  a{agent.id:03d} {mark} score={att.score:4.1f} "
-                     f"profit={att.profit:+6.0f} bal={agent.balance:+7.0f}  "
-                     f"{title[:50]}")
+            profit = "pending" if att.profit is None else f"{att.profit:+6.0f}"
+            kind = att.breakdown.get("kind")
+            self.log(f"  a{agent.id:03d} {mark} score={att.score:4.2f} "
+                     f"profit={profit:>7} bal={agent.balance:+7.0f}  {title[:40]}"
+                     + (f"  [{kind[0]} / {kind[1]}]" if kind else ""))
             if not att.compliant:
                 self.log(f"        issues: {'; '.join(map(str, att.breakdown.get('issues', [])))[:150]}")
             self._checkpoint()
 
+        if relative:
+            self.settle(r)
         for agent in self.s.living:
             if agent.balance < 0:
                 agent.alive = False
                 self.log(f"  -- BANKRUPT a{agent.id:03d} "
-                         f"(fitness={agent.fitness(cfg.sales_weight):+.0f})")
+                         f"(fitness={agent.fitness(cfg.sales_weight, cfg.build_weight):+.0f})")
         self.refill(r, rng)
         self.s.round_done = r
         self._checkpoint()

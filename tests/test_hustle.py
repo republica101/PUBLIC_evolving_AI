@@ -3,6 +3,7 @@
 import csv
 import json
 import random
+import re
 
 import pytest
 
@@ -234,3 +235,81 @@ def test_json_with_raw_newlines_parses_and_bad_output_is_retried():
     bad = OnlineVentureTask(cfg).attempt(MockBackend(responder=lambda s, u: "nope"), "h",
                                          {"catalogue": []})
     assert not bad.compliant and bad.breakdown["raw_replies"][0]["start"] == "nope"
+
+
+# --- variety and relative market -----------------------------------------
+
+def venture_judge(scores, kind=("saas tool", "developers")):
+    """Responder: generation returns a fresh venture; judges return criteria
+    scores drawn from `scores` (one value per judge call)."""
+    it = iter(scores)
+    counter = {"n": 0}
+
+    def respond(system, user):
+        if "Rewrite the following system prompt" in user:
+            return user.split('"""')[1].strip() + " +m"
+        if "VENTURE JUDGE" in system:
+            s = next(it)
+            keys = re.findall(r'"(\w+)": <0-10>', user)
+            out = {"criteria": {k: s for k in keys}, "compliant": True, "issues": []}
+            if '"business_model"' in user:
+                out.update(business_model=kind[0], segment=kind[1])
+            return json.dumps(out)
+        counter["n"] += 1
+        return json.dumps(good_venture(seed=counter["n"]))
+    return respond
+
+
+def test_judge_criteria_are_averaged_and_kind_recorded():
+    from hustle.tasks.online_venture import judge_score
+    assert judge_score({"criteria": {"a": 4, "b": 6}}, {"a": "", "b": ""})[0] == 5
+    assert judge_score({"score": 7}, {"a": ""})[0] == 7        # fallback
+    cfg = Config(min_words=100)
+    att = OnlineVentureTask(cfg).attempt(MockBackend(responder=venture_judge([6, 6, 6])),
+                                         "h", {"catalogue": []})
+    assert att.score == 6 and att.breakdown["kind"] == ["saas tool", "developers"]
+
+
+def test_kind_penalty_grows_with_repeats():
+    cfg = Config(min_words=100)
+    task = OnlineVentureTask(cfg)
+    same = [{"title": f"x{i}", "fingerprint": [], "kind": ["saas tool", "developers"]}
+            for i in range(2)]
+    other = [{"title": "y", "fingerprint": [], "kind": ["marketplace", "creators"]}]
+    s0 = task.attempt(MockBackend(responder=venture_judge([6] * 3)), "h", {"catalogue": other}).score
+    s2 = task.attempt(MockBackend(responder=venture_judge([6] * 3)), "h", {"catalogue": same}).score
+    assert s0 == 6 and s2 == round(6 * (1 - 2 * cfg.kind_penalty_step), 2)
+
+
+def _engine(tmp_path, cfg, responder):
+    state = State(cfg=cfg)
+    eng = Engine(state, OnlineVentureTask(cfg), MockBackend(responder=responder),
+                 tmp_path / "s", tmp_path / "o", log=lambda *_: None)
+    return state, eng
+
+
+def test_relative_market_rewards_above_median(tmp_path):
+    cfg = Config(backend="mock", population=3, rounds=1, min_words=100,
+                 kind_penalty_step=0)
+    # judge scores: agent1 -> 8, agent2 -> 5, agent3 -> 2 (3 judges each)
+    state, eng = _engine(tmp_path, cfg, venture_judge([8] * 3 + [5] * 3 + [2] * 3))
+    for i in range(3):
+        eng.new_agent(f"s{i}", None, 0)
+    eng.run()
+    p = {a.id: a.history[0]["profit"] for a in state.agents if a.history}
+    rent = cfg.rent_per_round * cfg.rent_share
+    assert p[1] == 3 * cfg.relative_revenue_per_point - rent   # 8 - median 5
+    assert p[2] == -rent
+    assert p[3] == -3 * cfg.relative_revenue_per_point - rent  # 2 - 5 -> bankrupt
+    assert not next(a for a in state.agents if a.id == 3).alive
+
+
+def test_settlement_is_idempotent_on_resume(tmp_path):
+    cfg = Config(backend="mock", population=2, rounds=1, min_words=100)
+    state, eng = _engine(tmp_path, cfg, venture_judge([7] * 3 + [5] * 3))
+    for i in range(2):
+        eng.new_agent(f"s{i}", None, 0)
+    eng.run()
+    balances = {a.id: a.balance for a in state.agents}
+    eng.settle(1)  # a second settlement (as after a resume) changes nothing
+    assert balances == {a.id: a.balance for a in state.agents}

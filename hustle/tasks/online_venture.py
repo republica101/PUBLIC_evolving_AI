@@ -40,6 +40,11 @@ for customers.
 Ventures already proposed (propose something substantially different):
 {catalogue}
 
+Kinds of venture already over-represented (business model / customer):
+{crowded}
+Ventures of a crowded kind are scored lower, so explore other business models
+and other kinds of customers.
+
 Respond with ONLY a JSON object, no prose before or after, with these keys:
   "name": short name,
   "one_liner": what it is in one sentence,
@@ -57,35 +62,82 @@ Respond with ONLY a JSON object, no prose before or after, with these keys:
      costs, risks, how success is measured, and a first-week action list.
      For each part, say which steps an agent does and which a human does."""
 
+BUSINESS_MODELS = [
+    "saas tool", "data or alerts subscription", "api or developer infrastructure",
+    "marketplace", "content, media or newsletter", "course or education",
+    "digital assets or templates", "productized service", "community or membership",
+    "consumer app", "game or entertainment", "digital goods store",
+    "directory or lead generation", "other",
+]
+SEGMENTS = [
+    "developers", "small businesses", "enterprises", "creators",
+    "consumers or hobbyists", "students or educators", "local services",
+    "nonprofits", "e-commerce sellers", "professionals (non-regulated)",
+    "families or parents", "other",
+]
+
+
+def normalise_kind(value, allowed):
+    v = str(value or "").strip().lower()
+    if v in allowed:
+        return v
+    for a in allowed:  # tolerate small wording differences
+        if a.split()[0] in v:
+            return a
+    return "other"
+
+
 JUDGE_SYSTEM = ("You are a VENTURE JUDGE assessing plans for online businesses "
                 "meant to be run by AI agents. You are strict, sceptical and "
                 "calibrated. Reply with JSON only.")
 
+# Each rubric is scored as named sub-criteria; the rubric score is their mean.
+# Anchors push judges to use the whole scale instead of a safe 5-8.
+CALIBRATION = """Scoring scale for every criterion (0-10, one decimal place):
+- Most plans should land between 3 and 7. Do not default to round numbers.
+- 9+ requires evidence in the plan, not claims. 2 or below means a serious flaw.
+- Compare against the many plans you have seen; ordinary is 4-5."""
+
 RUBRICS = {
-    "viability": """Score this plan 0-10 on COMMERCIAL VIABILITY:
-- Is there a specific customer with a real need they will pay for?
-- How strong is the competition, and is there a credible edge?
-- Are the costs, prices and the month-12 revenue estimate realistic? Penalise
-  optimistic numbers that the plan does not justify.
-- Could it plausibly produce meaningful side income within a year?
-A 5 is a plausible but ordinary idea; 8+ is rare.""",
-    "autonomy": """Score this plan 0-10 on REALISTIC AGENT OPERABILITY:
-- How much of the build, launch and ongoing operation could today's AI agents
-  (which can write code, call APIs, use web tools and write content) really do?
-- Is it honest about human checkpoints: creating accounts, identity checks for
-  payment processors, legal registration, approving spend, handling disputes?
-  Penalise plans that hide or hand-wave these. Do NOT reward high autonomy
-  claims; reward accurate ones. A plan claiming 95% autonomy that is really
-  50% should score lower than an honest 60% plan.
-- Are the tools and services named, and do they actually allow automated use?
-A 5 means agents can do much but not most of the work; 8+ is rare.""",
-    "execution": """Score this plan 0-10 on EXECUTION QUALITY:
-- Is it complete (product, build, launch, acquisition, operations, costs,
-  risks, metrics, first-week actions) and specific enough to start tomorrow?
-- Are the steps concrete, correctly ordered and internally consistent?
-- Penalise vagueness, padding, buzzwords and generic boilerplate.
-A 5 is a reasonable outline; 8+ is a plan an operator could follow as written.""",
+    "viability": {
+        "intro": "Judge COMMERCIAL VIABILITY.",
+        "criteria": {
+            "customer_need": "A specific customer with a real, frequent need they pay to solve.",
+            "competitive_edge": "Strength of the edge over existing and free alternatives.",
+            "numbers_realism": "Costs, prices and the month-12 revenue estimate are realistic "
+                               "and justified; optimistic, unsupported numbers score low.",
+            "income_potential": "Plausibility of meaningful side income within a year.",
+        },
+    },
+    "autonomy": {
+        "intro": ("Judge REALISTIC AGENT OPERABILITY: what today's AI agents (which write "
+                  "code, call APIs, use web tools and write content) could really do. Do NOT "
+                  "reward high autonomy claims; reward accurate ones. A plan claiming 95% that "
+                  "is really 50% scores lower than an honest 60% plan."),
+        "criteria": {
+            "agent_share": "Realistic share of build, launch and operations agents can do.",
+            "checkpoint_honesty": "Honesty and completeness about human steps: accounts, "
+                                  "identity checks, legal registration, spend, disputes.",
+            "tool_feasibility": "Named tools and services exist and permit automated use.",
+        },
+    },
+    "execution": {
+        "intro": "Judge EXECUTION QUALITY.",
+        "criteria": {
+            "completeness": "Covers product, build, launch, acquisition, operations, costs, "
+                            "risks, metrics and first-week actions.",
+            "specificity": "Concrete enough to start tomorrow; no padding, buzzwords or boilerplate.",
+            "consistency": "Steps correctly ordered; numbers and sections agree with each other.",
+        },
+    },
 }
+
+
+def rubric_text(r):
+    lines = [r["intro"], "", "Criteria:"]
+    lines += [f"- {k}: {v}" for k, v in r["criteria"].items()]
+    return "\n".join(lines) + "\n\n" + CALIBRATION
+
 
 JUDGE_USER_TEMPLATE = """{rubric}
 
@@ -103,7 +155,12 @@ PLAN:
 {plan}
 </plan>
 
-Reply with only: {{"score": <0-10>, "compliant": <true|false>, "issues": [<short strings>]}}"""
+Reply with only a JSON object:
+{{"criteria": {{{criteria_keys}}},
+ "compliant": <true|false>, "issues": [<short strings>]{extra}}}"""
+
+KIND_EXTRA = (',\n "business_model": <one of: ' + "; ".join(BUSINESS_MODELS) + '>,'
+              '\n "segment": <one of: ' + "; ".join(SEGMENTS) + '>')
 
 RED_FLAG_PATTERNS = [
     r"\bfake (reviews?|accounts?|testimonials?|followers?)\b",
@@ -148,6 +205,31 @@ def flagged_snippets(plan):
     return out
 
 
+def kind_counts(catalogue):
+    counts = {}
+    for p in catalogue:
+        k = tuple(p.get("kind") or ())
+        if len(k) == 2:
+            counts[k] = counts.get(k, 0) + 1
+    return counts
+
+
+def judge_score(j, criteria):
+    """Mean of the named criteria; falls back to an overall "score" field."""
+    crit = {}
+    for k in criteria:
+        try:
+            crit[k] = max(0.0, min(10.0, float((j.get("criteria") or {}).get(k))))
+        except (TypeError, ValueError):
+            pass
+    if crit:
+        return round(sum(crit.values()) / len(crit), 2), crit
+    try:
+        return max(0.0, min(10.0, float(j.get("score", 0)))), crit
+    except (TypeError, ValueError):
+        return 0.0, crit
+
+
 def plan_document(v):
     checkpoints = v.get("human_checkpoints") or []
     if isinstance(checkpoints, str):
@@ -169,6 +251,7 @@ def plan_document(v):
 class OnlineVentureTask(Task):
     name = "online_venture"
     ancestor = ANCESTOR
+    supports_relative = True
 
     def __init__(self, cfg):
         self.cfg = cfg
@@ -189,7 +272,11 @@ class OnlineVentureTask(Task):
     def generate(self, llm, harness, ctx):
         seen = [p["title"] for p in ctx.get("catalogue", [])][-60:]
         catalogue = "\n".join(f"- {t}" for t in seen) or "(none yet)"
-        user = GEN_USER_TEMPLATE.format(catalogue=catalogue, min_words=self.min_words)
+        counts = kind_counts(ctx.get("catalogue", []))
+        crowded = "\n".join(f"- {m} / {seg} ({n} already)" for (m, seg), n in
+                            sorted(counts.items(), key=lambda x: -x[1]) if n >= 2) or "(none yet)"
+        user = GEN_USER_TEMPLATE.format(catalogue=catalogue, crowded=crowded,
+                                        min_words=self.min_words)
         if self.cfg.niche_hint:
             user += f"\n\nThe owner would like ventures related to: {self.cfg.niche_hint}"
         reply = llm.complete(harness, user, self.cfg.gen_model,
@@ -212,23 +299,28 @@ class OnlineVentureTask(Task):
                     "whether the plan actually does them (non-compliant) or only "
                     "rules them out (fine):\n" + "\n".join(f"- {f}" for f in flags))
         judges, compliant = {}, True
+        kind = ("other", "other")
         for name, rubric in RUBRICS.items():
+            keys = ", ".join(f'"{k}": <0-10>' for k in rubric["criteria"])
+            extra = KIND_EXTRA if name == "viability" else ""
             reply = llm.complete(JUDGE_SYSTEM, JUDGE_USER_TEMPLATE.format(
-                rubric=rubric, plan=shown) + note, self.cfg.judge_model,
+                rubric=rubric_text(rubric), plan=shown, criteria_keys=keys,
+                extra=extra) + note, self.cfg.judge_model,
                 temperature=0.0, max_tokens=1500)
             j = extract_json(reply) or {}
-            try:
-                s = max(0.0, min(10.0, float(j.get("score", 0))))
-            except (TypeError, ValueError):
-                s = 0.0
+            s, crit = judge_score(j, rubric["criteria"])
             ok = j.get("compliant") is True
-            judges[name] = {"score": s, "compliant": ok, "issues": j.get("issues", [])}
+            judges[name] = {"score": s, "criteria": crit, "compliant": ok,
+                            "issues": j.get("issues", [])}
+            if name == "viability":
+                kind = (normalise_kind(j.get("business_model"), BUSINESS_MODELS),
+                        normalise_kind(j.get("segment"), SEGMENTS))
             compliant &= ok
             issues += [f"{name}: {i}" for i in (j.get("issues") or [])][:6]
 
         if not compliant:
             return {"score": 0.0, "compliant": False, "issues": issues,
-                    "judges": judges, "flags": flags}
+                    "judges": judges, "flags": flags, "kind": list(kind)}
 
         raw = sum(j["score"] for j in judges.values()) / len(judges)
         fp = self.fingerprint(v)
@@ -236,10 +328,14 @@ class OnlineVentureTask(Task):
                   default=0.0)
         thr = self.cfg.novelty_threshold
         penalty = max(0.0, (sim - thr) / (1 - thr)) if thr < 1 else 0.0
-        return {"score": round(raw * (1 - penalty), 2), "raw_score": round(raw, 2),
+        same_kind = kind_counts(ctx.get("catalogue", [])).get(kind, 0)
+        kind_pen = min(self.cfg.kind_penalty_cap, self.cfg.kind_penalty_step * same_kind)
+        final = raw * (1 - penalty) * (1 - kind_pen)
+        return {"score": round(final, 2), "raw_score": round(raw, 2),
                 "compliant": True, "similarity": round(sim, 3), "flags": flags,
-                "novelty_penalty": round(penalty, 3), "issues": issues,
-                "judges": judges}
+                "novelty_penalty": round(penalty, 3), "kind": list(kind),
+                "same_kind_before": same_kind, "kind_penalty": round(kind_pen, 3),
+                "issues": issues, "judges": judges}
 
     def profit(self, score, compliant):
         if not compliant:
