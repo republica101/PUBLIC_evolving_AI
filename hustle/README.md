@@ -20,10 +20,10 @@ A compliance gate fines plans involving spam, fake reviews, multiple accounts, e
 
 ### Building the winner: `hustle.build`
 ```bash
-python -m hustle.build                    # build the top-scoring plan
+python -m hustle.build                    # build the top plan, if one scored 9+
 python -m hustle.build --slug some-plan   # or a specific one
 ```
-A headless Claude Code agent builds a working MVP of the plan in `builds/<slug>/`, a git repo with `PLAN.md` and `BUILD_RULES.md`.
+Building is reserved for exceptional plans: only a plan scoring **at least 9/10** that also passed the viability floor qualifies (`--min-score` changes the bar). A headless Claude Code agent builds a working MVP of the plan in `builds/<slug>/`, a git repo with `PLAN.md` and `BUILD_RULES.md`.
 
 **What the agent may and may not do:**
 - It must never create accounts, pay, deploy, post or contact anyone. Those steps go into `HUMAN_TASKS.md`.

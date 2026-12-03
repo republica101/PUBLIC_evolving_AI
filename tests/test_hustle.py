@@ -351,7 +351,7 @@ def test_build_runs_agent_and_evaluates_independently(tmp_path):
                                         "human_task_honesty": 7, "rules_followed": 9},
                            "realized_autonomy_pct": 55, "summary": "ok", "issues": []})
     ev = build(tmp_path / "s", tmp_path / "builds", binary=str(fake),
-               llm=MockBackend(responder=judge), log=lambda *_: None)
+               llm=MockBackend(responder=judge), log=lambda *_: None, min_score=0)
     ws = tmp_path / "builds" / ev["slug"]
     assert ev["tests"]["passed"] and ev["stats"]["human_tasks"] == 2
     assert ev["judge"]["build_score"] == 7.5
@@ -379,4 +379,6 @@ def test_viability_weighted_and_floor_blocks_packaging_and_build(tmp_path):
     from hustle.build import pick_entry
     cat = State.load(tmp_path / "s").catalogue
     assert [p["packaged"] for p in cat] == [False, True]
-    assert pick_entry(State.load(tmp_path / "s"))["agent_id"] == 2
+    assert pick_entry(State.load(tmp_path / "s"), min_score=0)["agent_id"] == 2
+    with pytest.raises(SystemExit, match="No plan qualifies"):
+        pick_entry(State.load(tmp_path / "s"))          # default bar is 9

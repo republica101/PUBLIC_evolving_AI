@@ -6,7 +6,9 @@ independently.
     python -m hustle.build [--state-dir hustle_state] [--slug X] [--timeout-min 60]
 
 Steps:
-  1. Pick the highest-scoring compliant plan (or --slug) and load the full plan
+  1. Pick the highest-scoring plan that scored at least 9/10 and passed the
+     viability floor (or --slug, which must meet the same bar; lower it with
+     --min-score), and load the full plan
      from the run's transcripts.
   2. Create builds/<slug>/ with PLAN.md and BUILD_RULES.md, then `git init`.
   3. Run `claude -p` in that folder with file and shell tools. The agent builds
@@ -133,18 +135,28 @@ def in_sandbox():
                 or Path("/.dockerenv").exists())
 
 
-def pick_entry(state, slug=None):
+MIN_BUILD_SCORE = 9.0   # building is reserved for exceptional plans
+
+
+def pick_entry(state, slug=None, min_score=MIN_BUILD_SCORE):
+    """The best plan that passed the viability floor and scored at least
+    min_score. A named --slug must meet the same bar."""
     entries = [p for p in state.catalogue if p.get("score") is not None]
     if slug:
-        for p in entries:
-            if p["slug"] == slug:
-                return p
-        raise SystemExit(f"No plan with slug {slug!r}. Known: {[p['slug'] for p in entries]}")
+        entries = [p for p in entries if p["slug"] == slug]
+        if not entries:
+            raise SystemExit(f"No plan with slug {slug!r}.")
     eligible = [p for p in entries if p.get("eligible", True)]
-    if not eligible:
-        raise SystemExit("No plan passed the viability floor; run more rounds, or "
-                         "choose one explicitly with --slug.")
-    return max(eligible, key=lambda p: p["score"])
+    qualified = [p for p in eligible if p["score"] >= min_score]
+    if not qualified:
+        best = max(eligible or entries, key=lambda p: p["score"], default=None)
+        detail = (f" Best so far: '{best['title']}' at {best['score']}"
+                  f"{'' if best.get('eligible', True) else ' (below the viability floor)'}."
+                  if best else "")
+        raise SystemExit(f"No plan qualifies for a build (needs score >= {min_score} and "
+                         f"viability above the floor).{detail} Run more rounds, or lower "
+                         f"the bar with --min-score.")
+    return max(qualified, key=lambda p: p["score"])
 
 
 def load_plan(state_dir, entry):
@@ -299,9 +311,10 @@ timed out: {b.get('timed_out')}.
 
 
 def build(state_dir, builds_dir="builds", slug=None, timeout_min=60, model="sonnet",
-          judge_backend="claude_code", binary="claude", llm=None, log=print):
+          judge_backend="claude_code", binary="claude", llm=None, log=print,
+          min_score=MIN_BUILD_SCORE):
     state = State.load(state_dir)
-    entry = pick_entry(state, slug)
+    entry = pick_entry(state, slug, min_score)
     plan = load_plan(state_dir, entry)
     ws = Path(builds_dir).resolve() / entry["slug"]
     log(f"Building '{entry['title']}' (score {entry['score']}) in {ws}")
@@ -340,6 +353,8 @@ def main(argv=None):
     ap.add_argument("--state-dir", default="hustle_state")
     ap.add_argument("--builds-dir", default="builds")
     ap.add_argument("--slug", help="build this plan instead of the top-scoring one")
+    ap.add_argument("--min-score", type=float, default=MIN_BUILD_SCORE,
+                    help=f"only build plans scoring at least this (default {MIN_BUILD_SCORE})")
     ap.add_argument("--timeout-min", type=int, default=60)
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--judge-backend", default="claude_code", choices=["claude_code", "api", "mock"])
@@ -353,7 +368,7 @@ def main(argv=None):
         sys.exit(f"No run found in {args.state_dir}/")
     try:
         build(args.state_dir, args.builds_dir, args.slug, args.timeout_min, args.model,
-              args.judge_backend)
+              args.judge_backend, min_score=args.min_score)
     except StopRun as e:
         sys.exit(f"Stopped: {e}")
 
