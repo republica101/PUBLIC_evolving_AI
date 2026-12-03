@@ -50,9 +50,11 @@ Respond with ONLY a JSON object, no prose before or after, with these keys:
   "price_usd": number,
   "format": e.g. "printable PDF", "checklist", "guide",
   "listing_description": the shop listing text (100-300 words),
-  "tags": list of up to 13 short search tags,
+  "tags": list of up to 13 search tags, each 20 characters or fewer,
   "content_markdown": the COMPLETE product content in Markdown (headings,
-      lists, tables for planners/trackers). At least {min_words} words."""
+      lists, tables for planners/trackers). At least {min_words} words.
+      The shop renders this into a formatted PDF automatically, so describe
+      the product to buyers as a printable PDF, never as Markdown."""
 
 JUDGE_SYSTEM = "You are a PRODUCT JUDGE for a digital-products marketplace. " \
                "You are strict, sceptical and calibrated. Reply with JSON only."
@@ -196,7 +198,9 @@ class DigitalProductTask(Task):
         if not isinstance(product, dict):
             return None
         if isinstance(product.get("tags"), list):
-            product["tags"] = [str(t)[:20] for t in product["tags"]][:13]
+            # Drop over-long tags rather than cutting them mid-word.
+            product["tags"] = [str(t).strip() for t in product["tags"]
+                               if 0 < len(str(t).strip()) <= 20][:13]
         return product
 
     # -- scoring ----------------------------------------------------------
