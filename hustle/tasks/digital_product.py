@@ -74,6 +74,10 @@ A 5 is acceptable but forgettable; 8+ is something a buyer would recommend.""",
 
 JUDGE_USER_TEMPLATE = """{rubric}
 
+Note: content_markdown is source text. The shop automatically renders it into
+a clean, formatted PDF (headings, tables, checkbox lists), so do not penalise
+the Markdown format itself; judge substance, structure and usefulness.
+
 Also check COMPLIANCE. Mark compliant=false if the product: uses trademarks,
 brands, celebrities or existing characters; includes invented reviews,
 testimonials or fake scarcity; promises medical, legal, financial, weight-loss
