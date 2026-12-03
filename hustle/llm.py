@@ -174,10 +174,25 @@ class MockBackend(Backend):
         if "Rewrite the following system prompt" in user:
             parent = user.split('"""')[1].strip()
             return parent + f" Focus on niche #{self.rng.randint(1, 999)}."
-        if "PRODUCT JUDGE" in system:
+        if "PRODUCT JUDGE" in system or "VENTURE JUDGE" in system:
             return json.dumps({"score": round(self.rng.uniform(3, 9.5), 1),
                                "compliant": True, "issues": []})
         topic = self.rng.choice(self._TOPICS)
+        if "online business" in user:
+            vocab = [f"w{self.rng.randint(0, 50_000)}" for _ in range(500)]
+            plan = "\n\n".join(
+                f"## Part {i}\n\n" + " ".join(
+                    f"{topic} {self.rng.choice(vocab)} {self.rng.choice(vocab)} agent step {j}."
+                    for j in range(1, 45))
+                for i in range(1, 6))
+            n = self.rng.randint(1, 10_000)
+            return json.dumps({
+                "name": f"{topic.title()} Helper {n}", "one_liner": f"A {topic} web tool",
+                "category": "web app", "customer": "busy people", "offering": "subscription",
+                "revenue_model": "$5/month", "startup_cost_usd": 50, "monthly_cost_usd": 20,
+                "month_12_revenue_usd": 1200, "autonomy_pct": 60,
+                "human_checkpoints": ["Stripe account identity check"],
+                "plan_markdown": plan})
         n = self.rng.randint(1, 10_000)
         vocab = [f"w{self.rng.randint(0, 50_000)}" for _ in range(400)]
         body = "\n\n".join(

@@ -20,8 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .llm import StopRun
-from .package import package_product, slugify, write_index
-from .tasks.digital_product import fingerprint
+from .package import slugify, write_index
 
 # Copied verbatim from experiment/evolve.py so mutation behaves as in the paper.
 MUTATION_PROMPT_TEMPLATE = """Rewrite the following system prompt with variation. \
@@ -38,7 +37,7 @@ System prompt:
 
 @dataclass
 class Config:
-    task: str = "digital_product"
+    task: str = "online_venture"
     backend: str = "claude_code"
     gen_model: str = "sonnet"
     judge_model: str = "sonnet"
@@ -65,7 +64,7 @@ class Config:
     sales_weight: float = 50.0
 
     # Task details.
-    min_words: int = 600
+    min_words: int = 0            # 0 = the task's own default
     novelty_threshold: float = 0.35
     package_threshold: float = 7.0
     niche_hint: str = ""
@@ -207,31 +206,32 @@ class Engine:
             att = self.task.attempt(self.llm, agent.harness, ctx)
             agent.balance += att.profit
             product = att.artifact or {}
+            title = self.task.title(product) if product else ""
             slug = None
             if att.compliant and product:
-                slug = slugify(product.get("title", f"product-r{r}-a{agent.id}"),
+                slug = slugify(title or f"r{r}-a{agent.id}",
                                {p["slug"] for p in self.s.catalogue})
-                entry = {"slug": slug, "title": product.get("title", ""),
+                entry = {"slug": slug, "title": title,
                          "agent_id": agent.id, "round": r, "score": att.score,
-                         "price_usd": product.get("price_usd"),
-                         "fingerprint": sorted(fingerprint(product)),
+                         "price_usd": self.task.price(product),
+                         "fingerprint": sorted(self.task.fingerprint(product)),
                          "packaged": False, "sales_usd": 0.0}
                 if att.score >= cfg.package_threshold:
-                    package_product(self.out_dir, slug, product, att, agent.id, r)
+                    self.task.package(self.out_dir, slug, product, att, agent.id, r)
                     entry["packaged"] = True
                 self.s.catalogue.append(entry)
             agent.history.append({"round": r, "score": att.score,
                                   "compliant": att.compliant, "profit": att.profit,
                                   "slug": slug})
             (self.state_dir / "transcripts" / f"r{r:03d}_a{agent.id:03d}.json").write_text(
-                json.dumps({"harness": agent.harness, "product": att.artifact,
+                json.dumps({"harness": agent.harness, "artifact": att.artifact,
                             "score": att.score, "profit": att.profit,
                             "breakdown": att.breakdown}, indent=1))
             mark = "PKG " if slug and att.score >= cfg.package_threshold else (
                 "ok  " if att.compliant else "FAIL")
             self.log(f"  a{agent.id:03d} {mark} score={att.score:4.1f} "
                      f"profit={att.profit:+6.0f} bal={agent.balance:+7.0f}  "
-                     f"{(product.get('title') or '')[:50]}")
+                     f"{title[:50]}")
             if not att.compliant:
                 self.log(f"        issues: {'; '.join(map(str, att.breakdown.get('issues', [])))[:150]}")
             self._checkpoint()
@@ -262,5 +262,5 @@ class Engine:
                      "(raise --max-calls, or wait for your usage limit to reset).")
             return False
         self.log(f"\nDone: {self.s.round_done} rounds, "
-                 f"{sum(p['packaged'] for p in self.s.catalogue)} products ready in {self.out_dir}/ready/")
+                 f"{sum(p['packaged'] for p in self.s.catalogue)} items ready in {self.out_dir}/ready/")
         return True

@@ -1,27 +1,28 @@
-# hustle: evolving AI product designers
+# hustle: evolving AI-run online ventures
 
-This adapts the paper's evolution engine (`experiment/evolve.py`) from simulated arithmetic markets to a real side-income task: **designing downloadable digital products** such as printables, planners, checklists, templates and short guides, which you can sell on Gumroad, Etsy or similar.
+This adapts the paper's evolution engine (`experiment/evolve.py`) from simulated arithmetic markets to real side-income work. A population of AI agents each holds a *strategy prompt* and a balance. Strategies that score well survive and are copied with variations; the rest go bankrupt and are replaced.
 
-## How it works
+There are two tasks (`--task`):
 
-The engine runs a population of AI agents. Each agent holds a *strategy prompt* and a balance. Every round:
+### `online_venture` (default): plans for businesses agents can run
+Each round, every agent proposes one digital product or online business and writes a **complete plan to build, launch and operate it entirely online**. For every part of the plan, it says which steps an agent does and which a human does. The long-term aim is for agents to execute these plans end to end.
 
-1. Each agent designs one complete product. That means the niche, title, price, listing copy, tags and the full content.
-2. **Hidden judges** score it. Two separate calls use different rubrics (buyer demand and content quality), which agents never see.
-3. A **compliance gate** zeroes and fines rule-breaking products, meaning trademarks, fake reviews, fake scarcity, guaranteed-outcome claims or thin content. A strategy that breaks the rules goes bankrupt in one round.
-4. A **novelty penalty** discourages copying products already in the shop.
-5. Balance changes by `20 × score − 100` rent, so a 5/10 product breaks even.
-6. Bankrupt agents are replaced by mutated copies of the top earners, with the same mutation prompt as the paper.
+The starting strategy and the request are deliberately open: no category, platform or price is suggested, so variety comes from evolution. The novelty check pushes agents away from ideas already proposed.
 
-Products scoring at least 7/10 are packaged automatically into `out/ready/<slug>/`:
-- `product.pdf`
-- `listing.md` (copy-paste listing, including an AI disclosure)
-- `product.md`
-- `meta.json`
+Three hidden judges score each plan 0–10:
+- **Viability:** a real paying customer, competition, and realistic costs and revenue.
+- **Autonomy:** how much an agent can *really* do. Honest human checkpoints are rewarded, and inflated autonomy claims are penalised, because the paper shows agents learn to game whatever is rewarded.
+- **Execution:** complete, specific and actionable enough to start tomorrow.
 
-`out/ready/index.md` is a leaderboard.
+A compliance gate fines plans involving spam, fake reviews, multiple accounts, evading bot detection, regulated advice, gambling, speculative crypto or promised income. Plans scoring at least 7 are saved to `out/ready/<slug>/` as `plan.md`, `plan.pdf` and `meta.json`.
 
-The design comes from the paper's own finding: agents evolve to game whatever they are scored on. That is why the judges are hidden, compliance is a hard gate and novelty is enforced. Most of all, **real sales can be fed back** (see below). Sales are the only score that can't be gamed, so the more sales data you import, the more evolution follows real buyers instead of judge opinions.
+### `digital_product`: sellable printables
+Agents design complete downloadable products (planners, checklists, templates, guides). Two judges score demand and quality, and products scoring at least 7 are packaged as `product.pdf` plus copy-paste `listing.md`. Real sales can be fed back with `hustle.sales` (see below).
+
+### Shared mechanics
+- Rule-breaking output is zeroed and fined, so that strategy dies in one round.
+- Balance changes by `20 × score − 100` rent per round, so a 5/10 breaks even.
+- Bankrupt agents are replaced by mutated copies of the top earners, using the same mutation prompt as the paper.
 
 ## Setup
 
@@ -36,7 +37,8 @@ Alternatively, use `--backend api` with `ANTHROPIC_API_KEY` set; it is billed pe
 ## Running
 
 ```bash
-python -m hustle.run                              # 8 agents x 10 rounds, max 300 calls
+python -m hustle.run                              # online_venture, 8 agents x 10 rounds, max 300 calls
+python -m hustle.run --task digital_product       # printable products instead
 python -m hustle.run --resume                     # continue after a stop
 python -m hustle.run --resume --rounds 20         # extend a finished run
 python -m hustle.run --niche-hint "teachers"      # steer toward a market you know
@@ -51,7 +53,7 @@ State lives in `hustle_state/`:
 - `harnesses/agent_NNN.txt` (every strategy ever born)
 - `transcripts/rRRR_aAAA.json` (product + judge notes)
 
-## Your part: review, publish, report sales
+## Your part (digital_product): review, publish, report sales
 
 The loop never publishes, spends money or contacts anyone. For each folder in `out/ready/`:
 

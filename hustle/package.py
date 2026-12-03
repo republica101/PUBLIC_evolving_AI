@@ -42,7 +42,7 @@ def slugify(title, taken=()):
     return slug
 
 
-def render_pdf(product, path):
+def render_document(path, title, subtitle, body_md, footer=AI_DISCLOSURE):
     pdf = FPDF(format="Letter")
     pdf.set_auto_page_break(True, margin=18)
     pdf.set_margins(20, 20, 20)
@@ -51,24 +51,28 @@ def render_pdf(product, path):
     pdf.add_page()
     pdf.set_y(90)
     pdf.set_font("helvetica", "B", 26)
-    pdf.multi_cell(0, 12, to_latin1(product.get("title", "")), align="C")
-    if product.get("subtitle"):
+    pdf.multi_cell(0, 12, to_latin1(title), align="C")
+    if subtitle:
         pdf.ln(4)
         pdf.set_font("helvetica", "", 14)
-        pdf.multi_cell(0, 8, to_latin1(product["subtitle"]), align="C")
-    pdf.set_y(-40)
-    pdf.set_font("helvetica", "I", 8)
-    pdf.multi_cell(0, 4, to_latin1(AI_DISCLOSURE), align="C")
+        pdf.multi_cell(0, 8, to_latin1(subtitle), align="C")
+    if footer:
+        pdf.set_y(-40)
+        pdf.set_font("helvetica", "I", 8)
+        pdf.multi_cell(0, 4, to_latin1(footer), align="C")
 
-    # Content.
+    # Content. Checkbox lists from Markdown ("- [ ] item") render as brackets.
     pdf.add_page()
-    html = markdown.markdown(to_latin1(product.get("content_markdown", "")),
-                             extensions=["tables", "sane_lists"])
-    # Checkbox lists from Markdown ("- [ ] item") render as plain brackets.
+    html = markdown.markdown(to_latin1(body_md), extensions=["tables", "sane_lists"])
     pdf.set_font("helvetica", "", 11)
     pdf.write_html(html, font_family="helvetica", warn_on_tags_not_matching=False,
                    table_line_separators=True)
     pdf.output(str(path))
+
+
+def render_pdf(product, path):
+    render_document(path, product.get("title", ""), product.get("subtitle"),
+                    product.get("content_markdown", ""))
 
 
 def listing_markdown(product, score):
@@ -114,8 +118,8 @@ def package_product(out_dir, slug, product, attempt, agent_id, round_idx):
 def write_index(out_dir, catalogue):
     rows = sorted((p for p in catalogue if p.get("packaged")),
                   key=lambda p: (p.get("sales_usd", 0), p["score"]), reverse=True)
-    lines = ["# Ready-to-publish products", "",
-             "Review each one before uploading. Sorted by real sales, then judge score.", "",
+    lines = ["# Ready for review", "",
+             "Review each one before acting on it. Sorted by real sales, then judge score.", "",
              "| Score | Sales $ | Price | Title | Folder | Agent | Round |",
              "|---|---|---|---|---|---|---|"]
     lines += [f"| {p['score']} | {p.get('sales_usd', 0):.2f} | ${p.get('price_usd')} | "

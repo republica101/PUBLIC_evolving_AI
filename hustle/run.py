@@ -34,7 +34,8 @@ def main(argv=None):
             continue
         flag = "--" + f.name.replace("_", "-")
         typ = type(f.default) if f.default is not None else str
-        ap.add_argument(flag, type=typ, default=None, help=f"(default {f.default!r})")
+        extra = {"choices": sorted(TASKS)} if f.name == "task" else {}
+        ap.add_argument(flag, type=typ, default=None, help=f"(default {f.default!r})", **extra)
     args = ap.parse_args(argv)
 
     state_dir = Path(args.state_dir)

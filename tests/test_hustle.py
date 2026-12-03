@@ -79,7 +79,7 @@ def test_novelty_penalty_for_duplicates():
 
 
 def test_selection_bankrupts_and_refills_from_top_k(tmp_path):
-    cfg = Config(backend="mock", population=4, rounds=1, min_words=100, parent_top_k=1)
+    cfg = Config(backend="mock", task="digital_product", population=4, rounds=1, min_words=100, parent_top_k=1)
     state = State(cfg=cfg)
     scores = iter([9, 9, 1, 1, 1, 1, 1, 1])  # agent 1 scores 9, everyone else 1
 
@@ -104,7 +104,7 @@ def test_selection_bankrupts_and_refills_from_top_k(tmp_path):
 
 
 def test_stop_and_resume_completes_run(tmp_path):
-    cfg = Config(backend="mock", population=3, rounds=3, min_words=100)
+    cfg = Config(backend="mock", task="digital_product", population=3, rounds=3, min_words=100)
     sd, od = tmp_path / "s", tmp_path / "o"
     state = State(cfg=cfg)
     ok = Engine(state, DigitalProductTask(cfg), MockBackend(seed=1, max_calls=10),
@@ -159,3 +159,45 @@ def test_usage_limit_message_stops_run():
             raise LLMError("claude -p error: Claude AI usage limit reached|1767225600")
     with pytest.raises(StopRun):
         Limited().complete("", "hi", "sonnet")
+
+
+# --- online_venture -------------------------------------------------------
+
+from hustle.tasks.online_venture import OnlineVentureTask, compliance_issues as venture_issues
+
+
+def good_venture(seed=0):
+    rng = random.Random(seed)
+    plan = " ".join(f"step{rng.randint(0, 10**6)} the agent does this." for _ in range(250))
+    return {"name": "Changelog Digest", "one_liner": "Weekly digests of library changelogs",
+            "category": "newsletter", "customer": "developers", "offering": "email digest",
+            "revenue_model": "$4/month", "startup_cost_usd": 20, "monthly_cost_usd": 15,
+            "month_12_revenue_usd": 2000, "autonomy_pct": 70,
+            "human_checkpoints": ["Stripe identity check"], "plan_markdown": plan}
+
+
+def test_venture_red_flags_and_judge_calls():
+    cfg = Config(min_words=100)
+    assert venture_issues(good_venture(), 100) == []
+    bad = good_venture()
+    bad["plan_markdown"] += " We will create multiple accounts and bypass captchas via captcha-solving."
+    assert len(venture_issues(bad, 100)) >= 2
+
+    def respond(system, user):
+        if "VENTURE JUDGE" in system:
+            return json.dumps({"score": 6, "compliant": True, "issues": []})
+        return json.dumps(good_venture())
+    llm = MockBackend(responder=respond)
+    att = OnlineVentureTask(cfg).attempt(llm, "h", {"catalogue": []})
+    assert att.compliant and att.score == 6 and llm.calls == 4  # 1 gen + 3 judges
+
+
+def test_venture_run_packages_plan(tmp_path):
+    cfg = Config(backend="mock", population=3, rounds=2, package_threshold=0)
+    state = State(cfg=cfg)
+    assert Engine(state, OnlineVentureTask(cfg), MockBackend(seed=3), tmp_path / "s",
+                  tmp_path / "o", log=lambda *_: None).run()
+    entry = State.load(tmp_path / "s").catalogue[0]
+    folder = tmp_path / "o" / "ready" / entry["slug"]
+    assert (folder / "plan.pdf").read_bytes()[:4] == b"%PDF"
+    assert "Human checkpoints" in (folder / "plan.md").read_text()

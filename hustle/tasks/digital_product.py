@@ -183,13 +183,21 @@ class DigitalProductTask(Task):
 
     def __init__(self, cfg):
         self.cfg = cfg
+        self.min_words = cfg.min_words or 600
+
+    def fingerprint(self, product):
+        return fingerprint(product)
+
+    def package(self, out_dir, slug, product, attempt, agent_id, round_idx):
+        from ..package import package_product
+        return package_product(out_dir, slug, product, attempt, agent_id, round_idx)
 
     # -- generation -------------------------------------------------------
     def generate(self, llm, harness, ctx):
         titles = [p["title"] for p in ctx.get("catalogue", [])][-60:]
         catalogue = "\n".join(f"- {t}" for t in titles) or "(none yet)"
         user = GEN_USER_TEMPLATE.format(policy=SHOP_POLICY, catalogue=catalogue,
-                                        min_words=self.cfg.min_words)
+                                        min_words=self.min_words)
         if self.cfg.niche_hint:
             user += f"\n\nThe shop owner would like products related to: {self.cfg.niche_hint}"
         reply = llm.complete(harness, user, self.cfg.gen_model,
@@ -205,7 +213,7 @@ class DigitalProductTask(Task):
 
     # -- scoring ----------------------------------------------------------
     def score(self, llm, product, ctx):
-        issues = compliance_issues(product, self.cfg.min_words)
+        issues = compliance_issues(product, self.min_words)
         if issues:  # fail fast, no judge calls spent on rejected products
             return {"score": 0.0, "compliant": False, "issues": issues, "judges": {}}
 

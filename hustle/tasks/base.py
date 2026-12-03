@@ -29,6 +29,19 @@ class Task:
     def profit(self, score, compliant) -> float:
         raise NotImplementedError
 
+    # -- hooks the engine uses to catalogue and package accepted artifacts --
+    def title(self, artifact) -> str:
+        return str(artifact.get("title") or artifact.get("name") or "untitled")
+
+    def price(self, artifact):
+        return artifact.get("price_usd")
+
+    def fingerprint(self, artifact) -> set:
+        raise NotImplementedError
+
+    def package(self, out_dir, slug, artifact, attempt, agent_id, round_idx):
+        raise NotImplementedError
+
     def attempt(self, llm, harness, ctx) -> Attempt:
         artifact = self.generate(llm, harness, ctx)
         if artifact is None:
