@@ -19,7 +19,7 @@ import json
 import re
 
 from .base import Task
-from .digital_product import extract_json, jaccard, words
+from .digital_product import extract_json, jaccard, red_flags, words
 
 ANCESTOR = (
     "You are an entrepreneur who designs online businesses that AI agents can "
@@ -128,9 +128,8 @@ def _num(v):
 
 def compliance_issues(plan, min_words):
     issues = [f"missing field: {k}" for k in REQUIRED_KEYS if not plan.get(k)]
-    low = json.dumps(plan).lower()
-    issues += [f"red flag: {m.group(0)}" for p in RED_FLAG_PATTERNS
-               for m in [re.search(p, low)] if m]
+    text = "\n".join(str(v) for v in plan.values())
+    issues += [f"red flag: {h}" for h in red_flags(RED_FLAG_PATTERNS, text)]
     n = len(words(plan.get("plan_markdown", "")))
     if n < min_words:
         issues.append(f"plan too short: {n} words < {min_words}")

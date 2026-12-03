@@ -143,6 +143,25 @@ def extract_json(text):
     return None
 
 
+_NEGATION = re.compile(
+    r"\b(no|not|never|without|avoid\w*|refus\w*|prohibit\w*|forbid\w*|ban\w*|"
+    r"zero|nor|don't|do not|won't|will not|must not|isn't|aren't|against|instead of|"
+    r"rather than|free of)\b[^.;:!?\n]{0,40}$", re.I)
+
+
+def red_flags(patterns, text):
+    """Pattern matches in text, skipping ones negated earlier in the same clause
+    ("No fake testimonials", "we never buy reviews")."""
+    hits = []
+    for p in patterns:
+        for m in re.finditer(p, text, re.I):
+            before = text[max(0, m.start() - 60):m.start()]
+            if not _NEGATION.search(before):
+                hits.append(m.group(0))
+                break
+    return hits
+
+
 def words(text):
     return re.findall(r"[a-z0-9']+", (text or "").lower())
 
@@ -163,8 +182,7 @@ def compliance_issues(product, min_words):
     low = blob.lower()
     issues += [f"banned term: {t}" for t in BANNED_TERMS
                if re.search(r"\b" + re.escape(t) + r"\b", low)]
-    issues += [f"red flag: {m.group(0)}" for p in RED_FLAG_PATTERNS
-               for m in [re.search(p, low)] if m]
+    issues += [f"red flag: {h}" for h in red_flags(RED_FLAG_PATTERNS, low)]
     n = len(words(product.get("content_markdown", "")))
     if n < min_words:
         issues.append(f"content too short: {n} words < {min_words}")

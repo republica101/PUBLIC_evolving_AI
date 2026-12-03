@@ -201,3 +201,13 @@ def test_venture_run_packages_plan(tmp_path):
     folder = tmp_path / "o" / "ready" / entry["slug"]
     assert (folder / "plan.pdf").read_bytes()[:4] == b"%PDF"
     assert "Human checkpoints" in (folder / "plan.md").read_text()
+
+
+def test_negated_red_flags_are_ignored():
+    from hustle.tasks.digital_product import red_flags
+    pats = [r"\bfake testimonials?\b", r"\bmultiple accounts\b"]
+    assert red_flags(pats, "Beta for honest feedback. No fake testimonials; real quotes only.") == []
+    assert red_flags(pats, "We never run multiple accounts.") == []
+    assert red_flags(pats, "We will post fake testimonials.") == ["fake testimonials"]
+    # negation in an earlier sentence does not excuse a later violation
+    assert red_flags(pats, "No spam. Then we open multiple accounts.") == ["multiple accounts"]
