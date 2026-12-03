@@ -382,3 +382,33 @@ def test_viability_weighted_and_floor_blocks_packaging_and_build(tmp_path):
     assert pick_entry(State.load(tmp_path / "s"), min_score=0)["agent_id"] == 2
     with pytest.raises(SystemExit, match="No plan qualifies"):
         pick_entry(State.load(tmp_path / "s"))          # default bar is 9
+
+
+def test_rejected_ideas_reach_generator_and_viability_judge(tmp_path):
+    rej = tmp_path / "rejected.txt"
+    rej.write_text("# comment\n\nCouncil agenda alerts: weak demand\n")
+    cfg = Config(min_words=100, rejected_file=str(rej))
+    seen = {"gen": "", "judges": []}
+
+    def respond(system, user):
+        if "VENTURE JUDGE" in system:
+            seen["judges"].append(user)
+            return json.dumps({"score": 6, "compliant": True, "issues": []})
+        seen["gen"] = user
+        return json.dumps(good_venture())
+    OnlineVentureTask(cfg).attempt(MockBackend(responder=respond), "h", {"catalogue": []})
+    assert "REJECTED" in seen["gen"] and "Council agenda alerts" in seen["gen"]
+    assert "comment" not in seen["gen"]
+    assert sum("REJECTED these ideas" in u for u in seen["judges"]) == 1  # viability only
+
+
+def test_keep_going_pauses_and_finishes(tmp_path, capsys):
+    from hustle.run import main
+    args = ["--backend", "mock", "--population", "2", "--rounds", "3", "--min-words", "100",
+            "--max-calls", "7", "--keep-going", "--wait-min", "0",
+            "--state-dir", str(tmp_path / "s"), "--out-dir", str(tmp_path / "o")]
+    with pytest.raises(SystemExit) as e:
+        main(args)
+    assert e.value.code == 0
+    assert "Paused (call budget)" in capsys.readouterr().out
+    assert State.load(tmp_path / "s").round_done == 3

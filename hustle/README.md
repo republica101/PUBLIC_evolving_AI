@@ -69,6 +69,15 @@ python -m hustle.run --backend mock --rounds 3    # free offline dry run
 python -m hustle.run --help                       # every setting
 ```
 
+### Running continuously
+```bash
+python -m hustle.run --rounds 0 --keep-going --max-calls 40 --wait-min 30
+```
+`--rounds 0` means no end. With `--keep-going`, hitting the call budget or your plan's usage limit pauses for `--wait-min` minutes and then continues, instead of exiting. `--max-calls` is then the size of each stretch, which works as a throttle so the run doesn't eat all of your plan's usage. Stop it with Ctrl-C; progress is saved, and `--resume` picks it back up. Run it somewhere that stays on, such as your own computer in `tmux` or `screen`, or a small server.
+
+### Rejected ideas
+`rejected_ideas.txt` holds one idea per line, with `#` for comments. Agents are told never to propose these ideas or close variants, and the viability judge scores close matches 2/10 or less. The file is re-read every round, so you can add an idea while a run is going.
+
 A default run makes roughly 250–300 model calls. Several of them write long product content, so expect it to use a meaningful share of a Pro plan's window. Use `--population 4 --rounds 4` for a lighter first run.
 
 State lives in `hustle_state/`:

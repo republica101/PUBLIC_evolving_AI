@@ -5,11 +5,14 @@ Run (or resume) a product-evolution run.
     python -m hustle.run --resume                # continue after a limit/budget stop
     python -m hustle.run --resume --rounds 20    # extend a finished run
     python -m hustle.run --backend mock          # free offline dry run
+    python -m hustle.run --rounds 0 --keep-going --max-calls 40 --wait-min 60
+                                                 # run indefinitely, <= ~40 calls/hour
 """
 
 import argparse
 import shutil
 import sys
+import time
 from dataclasses import fields, replace
 from pathlib import Path
 
@@ -28,7 +31,13 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="out")
     ap.add_argument("--backend", choices=["claude_code", "api", "mock"])
     ap.add_argument("--model", help="set gen, judge and mutation model at once")
-    ap.add_argument("--max-calls", type=int, help="hard cap on LLM calls this session")
+    ap.add_argument("--max-calls", type=int,
+                    help="hard cap on LLM calls per session (with --keep-going: per stretch)")
+    ap.add_argument("--keep-going", action="store_true",
+                    help="on a usage limit or call budget, wait --wait-min then continue "
+                         "instead of exiting (use with --rounds 0 to run indefinitely)")
+    ap.add_argument("--wait-min", type=float, default=60,
+                    help="minutes to pause with --keep-going (default 60)")
     for f in fields(Config):
         if f.name in ("backend", "max_calls"):
             continue
@@ -63,16 +72,31 @@ def main(argv=None):
         state = State(cfg=Config(**overrides))
         state.save(state_dir)
 
-    cfg = state.cfg
-    llm = make_backend(cfg.backend, max_calls=cfg.max_calls, seed=cfg.seed) \
-        if cfg.backend == "mock" else make_backend(cfg.backend, max_calls=cfg.max_calls)
-    task = TASKS[cfg.task](cfg)
-    print(f"task={cfg.task} backend={cfg.backend} models={cfg.gen_model}/"
-          f"{cfg.judge_model} population={cfg.population} rounds={cfg.rounds} "
-          f"max_calls={cfg.max_calls} (previous calls: {state.calls_total})")
-    ok = Engine(state, task, llm, state_dir, args.out_dir).run()
-    sys.exit(0 if ok else 3)
-
+    while True:
+        cfg = state.cfg
+        llm = make_backend(cfg.backend, max_calls=cfg.max_calls, seed=cfg.seed) \
+            if cfg.backend == "mock" else make_backend(cfg.backend, max_calls=cfg.max_calls)
+        task = TASKS[cfg.task](cfg)
+        print(f"task={cfg.task} backend={cfg.backend} models={cfg.gen_model}/"
+              f"{cfg.judge_model} population={cfg.population} "
+              f"rounds={cfg.rounds if cfg.rounds > 0 else 'unlimited'} "
+              f"max_calls={cfg.max_calls} (previous calls: {state.calls_total})", flush=True)
+        engine = Engine(state, task, llm, state_dir, args.out_dir)
+        try:
+            ok = engine.run()
+        except KeyboardInterrupt:
+            engine._checkpoint()
+            sys.exit("\nInterrupted; progress saved. Continue with --resume.")
+        if ok or not args.keep_going:
+            sys.exit(0 if ok else 3)
+        why = "usage limit" if getattr(engine, "stop_kind", "") == "limit" else "call budget"
+        print(f"\n[{time.strftime('%Y-%m-%d %H:%M')}] Paused ({why}). "
+              f"Continuing in {args.wait_min} min...", flush=True)
+        try:
+            time.sleep(args.wait_min * 60)
+        except KeyboardInterrupt:
+            sys.exit("\nStopped while paused; progress saved. Continue with --resume.")
+        state = State.load(state_dir)  # picks up any sales/build results added meanwhile
 
 if __name__ == "__main__":
     main()

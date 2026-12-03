@@ -38,7 +38,12 @@ class LLMError(Exception):
 
 
 class StopRun(Exception):
-    """Stop the run cleanly (budget cap or usage limit); resume later."""
+    """Stop the run cleanly (budget cap or usage limit); resume later.
+    kind is "budget" (max_calls reached) or "limit" (plan usage limit)."""
+
+    def __init__(self, msg, kind="budget"):
+        super().__init__(msg)
+        self.kind = kind
 
 
 _LIMIT_PATTERNS = re.compile(
@@ -71,7 +76,7 @@ class Backend:
                 last = e
                 msg = str(e)
                 if _LIMIT_PATTERNS.search(msg):
-                    raise StopRun(f"usage limit reached: {msg[:200]}") from e
+                    raise StopRun(f"usage limit reached: {msg[:200]}", kind="limit") from e
                 if not _TRANSIENT_PATTERNS.search(msg) or attempt == self.retries:
                     raise
                 time.sleep(self.backoff * (2 ** attempt))

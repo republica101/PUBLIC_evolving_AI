@@ -1,0 +1,4 @@
+# Ideas you've rejected, one per line. Agents are told never to propose these
+# or close variants; judges score close matches 2/10 or less on viability.
+# Re-read every round, so you can add lines while a run is going.
+Alerts about local-government meeting agendas, minutes or public notices for businesses or residents (e.g. AgendaWatch, AgendaBeacon): weak demand, cities' agenda systems already send alerts

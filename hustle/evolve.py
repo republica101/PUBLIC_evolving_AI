@@ -91,6 +91,9 @@ class Config:
     package_threshold: float = 7.0
     niche_hint: str = ""
 
+    # Ideas the owner has rejected, one per line; re-read every round.
+    rejected_file: str = "rejected_ideas.txt"
+
     max_calls: int | None = 300
 
 
@@ -256,7 +259,7 @@ class Engine:
             self.refill(r - 1, rng)
 
         todo = [a for a in self.s.living if a.birth_round < r and not a.did_round(r)]
-        self.log(f"\n=== ROUND {r}/{cfg.rounds}  living={len(self.s.living)}  "
+        self.log(f"\n=== ROUND {r}/{cfg.rounds if cfg.rounds > 0 else 'inf'}  living={len(self.s.living)}  "
                  f"to attempt={len(todo)} ===")
         relative = self.relative
         for agent in todo:
@@ -320,9 +323,13 @@ class Engine:
                 self.log(f"Seeding {cfg.population} agents from the ancestor strategy")
                 rng = random.Random(f"{cfg.seed}-0")
                 self.refill(0, rng)
-            for r in range(self.s.round_done + 1, cfg.rounds + 1):
+            # rounds <= 0 means run indefinitely.
+            r = self.s.round_done + 1
+            while cfg.rounds <= 0 or r <= cfg.rounds:
                 self.run_round(r)
+                r += 1
         except StopRun as e:
+            self.stop_kind = e.kind
             self._checkpoint()
             write_index(self.out_dir, self.s.catalogue)
             self.log(f"\nStopped: {e}. Progress saved; run again with --resume "

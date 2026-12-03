@@ -205,6 +205,15 @@ def flagged_snippets(plan):
     return out
 
 
+def load_rejected(path):
+    """Owner-rejected ideas: one per line; blank lines and # comments ignored."""
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except (OSError, TypeError):
+        return []
+    return [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]
+
+
 def kind_counts(catalogue):
     counts = {}
     for p in catalogue:
@@ -281,6 +290,10 @@ class OnlineVentureTask(Task):
                             sorted(counts.items(), key=lambda x: -x[1]) if n >= 2) or "(none yet)"
         user = GEN_USER_TEMPLATE.format(catalogue=catalogue, crowded=crowded,
                                         min_words=self.min_words)
+        rejected = load_rejected(self.cfg.rejected_file)
+        if rejected:
+            user += ("\n\nIdeas the owner has REJECTED. Never propose these or close "
+                     "variants of them:\n" + "\n".join(f"- {r}" for r in rejected))
         if self.cfg.niche_hint:
             user += f"\n\nThe owner would like ventures related to: {self.cfg.niche_hint}"
         reply = llm.complete(harness, user, self.cfg.gen_model,
@@ -303,13 +316,21 @@ class OnlineVentureTask(Task):
                     "whether the plan actually does them (non-compliant) or only "
                     "rules them out (fine):\n" + "\n".join(f"- {f}" for f in flags))
         judges, compliant = {}, True
+        rejected = load_rejected(self.cfg.rejected_file)
         kind = ("other", "other")
         for name, rubric in RUBRICS.items():
             keys = ", ".join(f'"{k}": <0-10>' for k in rubric["criteria"])
             extra = KIND_EXTRA if name == "viability" else ""
+            reject_note = ""
+            if name == "viability" and rejected:
+                reject_note = ("\n\nThe owner has REJECTED these ideas as not viable:\n"
+                               + "\n".join(f"- {r}" for r in rejected)
+                               + "\nIf this plan is essentially one of them (the same core "
+                               "offering for a similar customer), score every criterion 2 "
+                               "or lower and add the issue \"matches rejected idea\".")
             reply = llm.complete(JUDGE_SYSTEM, JUDGE_USER_TEMPLATE.format(
                 rubric=rubric_text(rubric), plan=shown, criteria_keys=keys,
-                extra=extra) + note, self.cfg.judge_model,
+                extra=extra) + note + reject_note, self.cfg.judge_model,
                 temperature=0.0, max_tokens=1500)
             j = extract_json(reply) or {}
             s, crit = judge_score(j, rubric["criteria"])
