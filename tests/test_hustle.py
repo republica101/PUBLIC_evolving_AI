@@ -313,3 +313,49 @@ def test_settlement_is_idempotent_on_resume(tmp_path):
     balances = {a.id: a.balance for a in state.agents}
     eng.settle(1)  # a second settlement (as after a resume) changes nothing
     assert balances == {a.id: a.balance for a in state.agents}
+
+
+# --- build ----------------------------------------------------------------
+
+FAKE_CLAUDE = r'''#!/usr/bin/env python3
+import json, pathlib, sys
+sys.stdin.read()
+p = pathlib.Path(".")
+(p / "app.py").write_text("def add(a, b):\n    return a + b\n")
+(p / "test_app.py").write_text("from app import add\n\ndef test_add():\n    assert add(1, 2) == 3\n")
+(p / "HUMAN_TASKS.md").write_text("- Stripe identity check (KYC needs a person), 30 min\n- Register domain, 10 min\n")
+(p / "BUILD_REPORT.md").write_text("Built a thing.\n\n```json\n" + json.dumps({
+    "run_cmd": "python app.py", "test_cmd": sys.executable + " -m pytest -q test_app.py",
+    "built": ["adder"], "mocked": ["payments"], "not_done": ["launch"],
+    "autonomy_estimate_pct": 70}) + "\n```\n")
+print(json.dumps({"type": "result", "is_error": False, "num_turns": 3,
+                  "duration_ms": 1000, "result": "done"}))
+'''
+
+
+def test_build_runs_agent_and_evaluates_independently(tmp_path):
+    from hustle.build import build
+    cfg = Config(backend="mock", population=2, rounds=1, min_words=100)
+    state, eng = _engine(tmp_path, cfg, venture_judge([7] * 3 + [5] * 3))
+    for i in range(2):
+        eng.new_agent(f"s{i}", None, 0)
+    eng.run()
+    fake = tmp_path / "claude"
+    fake.write_text(FAKE_CLAUDE)
+    fake.chmod(0o755)
+
+    def judge(system, user):
+        assert "BUILD JUDGE" in system and "passed: True" in user
+        return json.dumps({"criteria": {"mvp_completeness": 6, "works": 8,
+                                        "human_task_honesty": 7, "rules_followed": 9},
+                           "realized_autonomy_pct": 55, "summary": "ok", "issues": []})
+    ev = build(tmp_path / "s", tmp_path / "builds", binary=str(fake),
+               llm=MockBackend(responder=judge), log=lambda *_: None)
+    ws = tmp_path / "builds" / ev["slug"]
+    assert ev["tests"]["passed"] and ev["stats"]["human_tasks"] == 2
+    assert ev["judge"]["build_score"] == 7.5
+    assert (ws / "EVALUATION.md").exists() and (ws / "PLAN.md").exists()
+    after = State.load(tmp_path / "s")
+    top = max(after.catalogue, key=lambda p: p["score"])
+    assert ev["slug"] == top["slug"] and top["build_score"] == 7.5
+    assert next(a for a in after.agents if a.id == top["agent_id"]).build_bonus == 7.5

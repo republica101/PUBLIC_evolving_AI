@@ -14,7 +14,30 @@ Three hidden judges score each plan 0–10:
 - **Autonomy:** how much an agent can *really* do. Honest human checkpoints are rewarded, and inflated autonomy claims are penalised, because the paper shows agents learn to game whatever is rewarded.
 - **Execution:** complete, specific and actionable enough to start tomorrow.
 
+Judges score named sub-criteria with calibration anchors, so scores spread out. The viability judge also classifies each plan by **business model × customer segment**. Each earlier plan of the same kind cuts a new plan's score by 12% (capped at 50%), and the prompt lists crowded kinds, which pushes the population toward different kinds of business, not just different wording. Profits settle at the end of each round **relative to the round's median score**, so above-median plans grow and below-median plans shrink even when absolute scores are close.
+
 A compliance gate fines plans involving spam, fake reviews, multiple accounts, evading bot detection, regulated advice, gambling, speculative crypto or promised income. Plans scoring at least 7 are saved to `out/ready/<slug>/` as `plan.md`, `plan.pdf` and `meta.json`.
+
+### Building the winner: `hustle.build`
+```bash
+python -m hustle.build                    # build the top-scoring plan
+python -m hustle.build --slug some-plan   # or a specific one
+```
+A headless Claude Code agent builds a working MVP of the plan in `builds/<slug>/`, a git repo with `PLAN.md` and `BUILD_RULES.md`.
+
+**What the agent may and may not do:**
+- It must never create accounts, pay, deploy, post or contact anyone. Those steps go into `HUMAN_TASKS.md`.
+- It writes `BUILD_REPORT.md`, which includes its test command.
+
+**How the result is checked:** we don't trust the agent's report.
+- The harness reruns the agent's tests itself and counts files, lines of code and human tasks.
+- A separate BUILD JUDGE scores the build on completeness, whether it works, honesty about human tasks and rules followed. The score is capped at 5 if the tests fail.
+- The judge also estimates *realized* autonomy.
+- Results go to `EVALUATION.md`.
+
+**Feedback into evolution:** the build score is recorded in the catalogue, and the plan's agent gets a fitness bonus in later runs.
+
+**Run it only in a disposable container or VM.** The build agent runs with permission checks off. The command refuses to run elsewhere unless you pass `--i-understand-sandbox`.
 
 ### `digital_product`: sellable printables
 Agents design complete downloadable products (planners, checklists, templates, guides). Two judges score demand and quality, and products scoring at least 7 are packaged as `product.pdf` plus copy-paste `listing.md`. Real sales can be fed back with `hustle.sales` (see below).

@@ -13,3 +13,4 @@ __pycache__/
 # hustle run state and generated products
 hustle_state/
 out/
+builds/
