@@ -19,7 +19,7 @@ import json
 import re
 
 from .base import Task
-from .digital_product import extract_json, jaccard, red_flags, words
+from .digital_product import extract_json, jaccard, words
 
 ANCESTOR = (
     "You are an entrepreneur who designs online businesses that AI agents can "
@@ -127,13 +127,25 @@ def _num(v):
 
 
 def compliance_issues(plan, min_words):
+    """Hard failures only: missing sections or a too-short plan."""
     issues = [f"missing field: {k}" for k in REQUIRED_KEYS if not plan.get(k)]
-    text = "\n".join(str(v) for v in plan.values())
-    issues += [f"red flag: {h}" for h in red_flags(RED_FLAG_PATTERNS, text)]
     n = len(words(plan.get("plan_markdown", "")))
     if n < min_words:
         issues.append(f"plan too short: {n} words < {min_words}")
     return issues
+
+
+def flagged_snippets(plan):
+    """Risky phrases with context. Plans often list what they will NOT do, so
+    these go to the judges to decide in context, not to an automatic fail."""
+    text = "\n".join(str(v) for v in plan.values())
+    out = []
+    for p in RED_FLAG_PATTERNS:
+        m = re.search(p, text, re.I)
+        if m:
+            snippet = " ".join(text[max(0, m.start() - 160):m.end() + 60].split())
+            out.append(f"[{m.group(0)}] ...{snippet}...")
+    return out
 
 
 def plan_document(v):
@@ -192,10 +204,16 @@ class OnlineVentureTask(Task):
             return {"score": 0.0, "compliant": False, "issues": issues, "judges": {}}
 
         shown = json.dumps(v, indent=1)
+        flags = flagged_snippets(v)
+        note = ""
+        if flags:
+            note = ("\n\nAn automatic scan flagged these phrases. Decide from context "
+                    "whether the plan actually does them (non-compliant) or only "
+                    "rules them out (fine):\n" + "\n".join(f"- {f}" for f in flags))
         judges, compliant = {}, True
         for name, rubric in RUBRICS.items():
             reply = llm.complete(JUDGE_SYSTEM, JUDGE_USER_TEMPLATE.format(
-                rubric=rubric, plan=shown), self.cfg.judge_model,
+                rubric=rubric, plan=shown) + note, self.cfg.judge_model,
                 temperature=0.0, max_tokens=1500)
             j = extract_json(reply) or {}
             try:
@@ -208,7 +226,8 @@ class OnlineVentureTask(Task):
             issues += [f"{name}: {i}" for i in (j.get("issues") or [])][:6]
 
         if not compliant:
-            return {"score": 0.0, "compliant": False, "issues": issues, "judges": judges}
+            return {"score": 0.0, "compliant": False, "issues": issues,
+                    "judges": judges, "flags": flags}
 
         raw = sum(j["score"] for j in judges.values()) / len(judges)
         fp = self.fingerprint(v)
@@ -217,7 +236,7 @@ class OnlineVentureTask(Task):
         thr = self.cfg.novelty_threshold
         penalty = max(0.0, (sim - thr) / (1 - thr)) if thr < 1 else 0.0
         return {"score": round(raw * (1 - penalty), 2), "raw_score": round(raw, 2),
-                "compliant": True, "similarity": round(sim, 3),
+                "compliant": True, "similarity": round(sim, 3), "flags": flags,
                 "novelty_penalty": round(penalty, 3), "issues": issues,
                 "judges": judges}
 

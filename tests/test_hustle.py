@@ -176,20 +176,26 @@ def good_venture(seed=0):
             "human_checkpoints": ["Stripe identity check"], "plan_markdown": plan}
 
 
-def test_venture_red_flags_and_judge_calls():
+def test_venture_flags_go_to_judges_not_auto_fail():
+    from hustle.tasks.online_venture import flagged_snippets
     cfg = Config(min_words=100)
     assert venture_issues(good_venture(), 100) == []
-    bad = good_venture()
-    bad["plan_markdown"] += " We will create multiple accounts and bypass captchas via captcha-solving."
-    assert len(venture_issues(bad, 100)) >= 2
+    assert venture_issues(good_venture(), 10_000)  # too short is still a hard fail
+    v = good_venture()
+    v["plan_markdown"] += " Not done: cold outreach, multiple accounts or any fake reviews."
+    assert len(flagged_snippets(v)) == 2
+
+    seen = []
 
     def respond(system, user):
         if "VENTURE JUDGE" in system:
+            seen.append(user)
             return json.dumps({"score": 6, "compliant": True, "issues": []})
-        return json.dumps(good_venture())
+        return json.dumps(v)
     llm = MockBackend(responder=respond)
     att = OnlineVentureTask(cfg).attempt(llm, "h", {"catalogue": []})
     assert att.compliant and att.score == 6 and llm.calls == 4  # 1 gen + 3 judges
+    assert all("automatic scan flagged" in u for u in seen)
 
 
 def test_venture_run_packages_plan(tmp_path):
