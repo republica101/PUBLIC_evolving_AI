@@ -217,3 +217,20 @@ def test_negated_red_flags_are_ignored():
     assert red_flags(pats, "We will post fake testimonials.") == ["fake testimonials"]
     # negation in an earlier sentence does not excuse a later violation
     assert red_flags(pats, "No spam. Then we open multiple accounts.") == ["multiple accounts"]
+
+
+def test_json_with_raw_newlines_parses_and_bad_output_is_retried():
+    assert extract_json('{"a": "line1\nline2"}') == {"a": "line1\nline2"}
+    cfg = Config(min_words=100)
+    replies = iter(["sorry, here is my plan: {broken", json.dumps(good_venture())])
+
+    def respond(system, user):
+        if "VENTURE JUDGE" in system:
+            return json.dumps({"score": 7, "compliant": True, "issues": []})
+        return next(replies)
+    att = OnlineVentureTask(cfg).attempt(MockBackend(responder=respond), "h", {"catalogue": []})
+    assert att.compliant and att.score == 7
+
+    bad = OnlineVentureTask(cfg).attempt(MockBackend(responder=lambda s, u: "nope"), "h",
+                                         {"catalogue": []})
+    assert not bad.compliant and bad.breakdown["raw_replies"][0]["start"] == "nope"

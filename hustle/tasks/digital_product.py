@@ -137,7 +137,9 @@ def extract_json(text):
             depth -= 1
             if depth == 0:
                 try:
-                    return json.loads(text[start:i + 1])
+                    # strict=False accepts raw newlines/tabs inside strings,
+                    # a common slip when models write long Markdown fields.
+                    return json.loads(text[start:i + 1], strict=False)
                 except json.JSONDecodeError:
                     return None
     return None
@@ -220,6 +222,7 @@ class DigitalProductTask(Task):
             user += f"\n\nThe shop owner would like products related to: {self.cfg.niche_hint}"
         reply = llm.complete(harness, user, self.cfg.gen_model,
                              temperature=self.cfg.gen_temperature)
+        self.last_raw = reply
         product = extract_json(reply)
         if not isinstance(product, dict):
             return None

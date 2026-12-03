@@ -194,6 +194,7 @@ class OnlineVentureTask(Task):
             user += f"\n\nThe owner would like ventures related to: {self.cfg.niche_hint}"
         reply = llm.complete(harness, user, self.cfg.gen_model,
                              temperature=self.cfg.gen_temperature, max_tokens=12000)
+        self.last_raw = reply
         v = extract_json(reply)
         return v if isinstance(v, dict) else None
 
