@@ -140,9 +140,11 @@ def pick_entry(state, slug=None):
             if p["slug"] == slug:
                 return p
         raise SystemExit(f"No plan with slug {slug!r}. Known: {[p['slug'] for p in entries]}")
-    if not entries:
-        raise SystemExit("The catalogue is empty; run hustle.run first.")
-    return max(entries, key=lambda p: p["score"])
+    eligible = [p for p in entries if p.get("eligible", True)]
+    if not eligible:
+        raise SystemExit("No plan passed the viability floor; run more rounds, or "
+                         "choose one explicitly with --slug.")
+    return max(eligible, key=lambda p: p["score"])
 
 
 def load_plan(state_dir, entry):

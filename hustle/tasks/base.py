@@ -37,6 +37,10 @@ class Task:
     def price(self, artifact):
         return artifact.get("price_usd")
 
+    def eligible(self, breakdown) -> bool:
+        """Whether an accepted artifact may be packaged or built."""
+        return True
+
     def fingerprint(self, artifact) -> set:
         raise NotImplementedError
 

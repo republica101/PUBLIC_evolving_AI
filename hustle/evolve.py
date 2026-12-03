@@ -73,6 +73,12 @@ class Config:
     kind_penalty_step: float = 0.12
     kind_penalty_cap: float = 0.5
 
+    # Judge weighting (online_venture): viability gets this share of the score,
+    # the other judges split the rest. Plans below viability_floor are never
+    # packaged or chosen for building, however well written they are.
+    viability_weight: float = 0.5
+    viability_floor: float = 5.0
+
     # Built plans (hustle.build): each build-score point adds this much fitness.
     build_weight: float = 10.0
 
@@ -271,8 +277,9 @@ class Engine:
                          "price_usd": self.task.price(product),
                          "fingerprint": sorted(self.task.fingerprint(product)),
                          "packaged": False, "sales_usd": 0.0,
-                         "kind": att.breakdown.get("kind")}
-                if att.score >= cfg.package_threshold:
+                         "kind": att.breakdown.get("kind"),
+                         "eligible": self.task.eligible(att.breakdown)}
+                if att.score >= cfg.package_threshold and entry["eligible"]:
                     self.task.package(self.out_dir, slug, product, att, agent.id, r)
                     entry["packaged"] = True
                 self.s.catalogue.append(entry)
@@ -283,7 +290,7 @@ class Engine:
                 json.dumps({"harness": agent.harness, "artifact": att.artifact,
                             "score": att.score, "profit": att.profit,
                             "breakdown": att.breakdown}, indent=1))
-            mark = "PKG " if slug and att.score >= cfg.package_threshold else (
+            mark = "PKG " if slug and self.s.catalogue[-1].get("packaged") else (
                 "ok  " if att.compliant else "FAIL")
             profit = "pending" if att.profit is None else f"{att.profit:+6.0f}"
             kind = att.breakdown.get("kind")

@@ -260,6 +260,10 @@ class OnlineVentureTask(Task):
     def title(self, v):
         return str(v.get("name") or "untitled venture")
 
+    def eligible(self, breakdown):
+        v = (breakdown.get("judges") or {}).get("viability") or {}
+        return v.get("score", 0.0) >= self.cfg.viability_floor
+
     def price(self, v):
         return None
 
@@ -322,7 +326,11 @@ class OnlineVentureTask(Task):
             return {"score": 0.0, "compliant": False, "issues": issues,
                     "judges": judges, "flags": flags, "kind": list(kind)}
 
-        raw = sum(j["score"] for j in judges.values()) / len(judges)
+        # Viability carries viability_weight; the other judges share the rest.
+        others = [j["score"] for n, j in judges.items() if n != "viability"]
+        w = self.cfg.viability_weight
+        raw = (w * judges["viability"]["score"]
+               + (1 - w) * (sum(others) / len(others) if others else 0.0))
         fp = self.fingerprint(v)
         sim = max((jaccard(fp, set(p["fingerprint"])) for p in ctx.get("catalogue", [])),
                   default=0.0)

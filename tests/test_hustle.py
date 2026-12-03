@@ -200,7 +200,8 @@ def test_venture_flags_go_to_judges_not_auto_fail():
 
 
 def test_venture_run_packages_plan(tmp_path):
-    cfg = Config(backend="mock", population=3, rounds=2, package_threshold=0)
+    cfg = Config(backend="mock", population=3, rounds=2, package_threshold=0,
+                 viability_floor=0)
     state = State(cfg=cfg)
     assert Engine(state, OnlineVentureTask(cfg), MockBackend(seed=3), tmp_path / "s",
                   tmp_path / "o", log=lambda *_: None).run()
@@ -359,3 +360,23 @@ def test_build_runs_agent_and_evaluates_independently(tmp_path):
     top = max(after.catalogue, key=lambda p: p["score"])
     assert ev["slug"] == top["slug"] and top["build_score"] == 7.5
     assert next(a for a in after.agents if a.id == top["agent_id"]).build_bonus == 7.5
+
+
+def test_viability_weighted_and_floor_blocks_packaging_and_build(tmp_path):
+    cfg = Config(min_words=100, kind_penalty_step=0)
+    # viability 4, autonomy 8, execution 8 -> 0.5*4 + 0.5*8 = 6.0
+    att = OnlineVentureTask(cfg).attempt(MockBackend(responder=venture_judge([4, 8, 8])),
+                                         "h", {"catalogue": []})
+    assert att.score == 6.0 and not OnlineVentureTask(cfg).eligible(att.breakdown)
+
+    cfg = Config(backend="mock", population=2, rounds=1, min_words=100,
+                 package_threshold=0, kind_penalty_step=0)
+    # agent1: viability 4 (ineligible, score 6); agent2: viability 6 (eligible, score 5.5)
+    state, eng = _engine(tmp_path, cfg, venture_judge([4, 8, 8, 6, 5, 5]))
+    for i in range(2):
+        eng.new_agent(f"s{i}", None, 0)
+    eng.run()
+    from hustle.build import pick_entry
+    cat = State.load(tmp_path / "s").catalogue
+    assert [p["packaged"] for p in cat] == [False, True]
+    assert pick_entry(State.load(tmp_path / "s"))["agent_id"] == 2
