@@ -1,0 +1,161 @@
+"""Offline tests for the hustle engine (mock backend; no network, no cost)."""
+
+import csv
+import json
+import random
+
+import pytest
+
+from hustle.evolve import Agent, Config, Engine, State
+from hustle.llm import MockBackend, StopRun
+from hustle.sales import import_sales
+from hustle.tasks.digital_product import (DigitalProductTask, compliance_issues,
+                                          extract_json, fingerprint)
+
+
+def good_product(title="Night Shift Meal Prep Planner", niche="meal prep", seed=0):
+    rng = random.Random(seed)
+    body = " ".join(f"{niche} idea{rng.randint(0, 10**6)} step." for _ in range(250))
+    return {"niche": niche, "target_buyer": "nurses", "title": title,
+            "subtitle": "s", "price_usd": 6, "format": "printable PDF",
+            "listing_description": "A practical planner.", "tags": ["a"],
+            "content_markdown": "# T\n\n" + body}
+
+
+def judge_responder(score=8.0, compliant=True, product=None):
+    product = product or good_product()
+
+    def respond(system, user):
+        if "Rewrite the following system prompt" in user:
+            return user.split('"""')[1].strip() + " (mutated)"
+        if "PRODUCT JUDGE" in system:
+            return json.dumps({"score": score, "compliant": compliant, "issues": []})
+        return "```json\n" + json.dumps(product) + "\n```"
+    return respond
+
+
+def test_extract_json_handles_fences_and_prose():
+    assert extract_json('Sure!\n```json\n{"a": {"b": "}"}}\n```') == {"a": {"b": "}"}}
+    assert extract_json("no json here") is None
+
+
+def test_compliance_gate_catches_red_flags():
+    assert compliance_issues(good_product(), 200) == []
+    bad = good_product(title="Disney Princess Planner")
+    bad["listing_description"] = "Join 10,000 happy customers! Only 3 left. Guaranteed results."
+    issues = " ".join(compliance_issues(bad, 200))
+    for needle in ("disney", "customers", "only 3 left", "guarantee"):
+        assert needle in issues
+    assert any("too short" in i for i in compliance_issues(good_product(), 10_000))
+
+
+def test_noncompliant_product_is_fined_without_judge_calls():
+    cfg = Config(min_words=100)
+    bad = good_product(title="Marvel Hero Workout")
+    llm = MockBackend(responder=judge_responder(product=bad))
+    att = DigitalProductTask(cfg).attempt(llm, "harness", {"catalogue": []})
+    assert not att.compliant and att.score == 0 and att.profit == -cfg.compliance_fine
+    assert llm.calls == 1  # generation only; judges skipped
+
+
+def test_judge_noncompliance_vetoes():
+    cfg = Config(min_words=100)
+    llm = MockBackend(responder=judge_responder(score=9, compliant=False))
+    att = DigitalProductTask(cfg).attempt(llm, "h", {"catalogue": []})
+    assert not att.compliant and att.profit == -cfg.compliance_fine
+
+
+def test_novelty_penalty_for_duplicates():
+    cfg = Config(min_words=100)
+    p = good_product()
+    task = DigitalProductTask(cfg)
+    llm = MockBackend(responder=judge_responder(score=8, product=p))
+    fresh = task.attempt(llm, "h", {"catalogue": []})
+    dup = task.attempt(llm, "h", {"catalogue": [{"title": p["title"], "fingerprint": sorted(fingerprint(p))}]})
+    assert fresh.score == 8 and dup.score == 0  # exact copy -> full penalty
+    other = good_product(title="Toddler Sleep Log", niche="baby sleep", seed=9)
+    diff = task.attempt(llm, "h", {"catalogue": [{"title": other["title"], "fingerprint": sorted(fingerprint(other))}]})
+    assert diff.score == 8
+
+
+def test_selection_bankrupts_and_refills_from_top_k(tmp_path):
+    cfg = Config(backend="mock", population=4, rounds=1, min_words=100, parent_top_k=1)
+    state = State(cfg=cfg)
+    scores = iter([9, 9, 1, 1, 1, 1, 1, 1])  # agent 1 scores 9, everyone else 1
+
+    def respond(system, user):
+        if "Rewrite the following system prompt" in user:
+            return user.split('"""')[1].strip() + " +m"
+        if "PRODUCT JUDGE" in system:
+            return json.dumps({"score": next(scores), "compliant": True, "issues": []})
+        return json.dumps(good_product(seed=random.random()))
+
+    eng = Engine(state, DigitalProductTask(cfg), MockBackend(responder=respond),
+                 tmp_path / "s", tmp_path / "o", log=lambda *_: None)
+    for i in range(4):  # seed population directly with low balances
+        a = eng.new_agent(f"strategy {i}", None, 0)
+        a.balance = 50
+    eng.run()
+    dead = [a for a in state.agents if not a.alive]
+    assert {a.id for a in dead} == {2, 3, 4}            # 50 + 20 - 100 < 0
+    children = [a for a in state.agents if a.birth_round == 1]
+    assert len(children) == 3 and all(c.parent_id == 1 for c in children)
+    assert len(state.living) == 4
+
+
+def test_stop_and_resume_completes_run(tmp_path):
+    cfg = Config(backend="mock", population=3, rounds=3, min_words=100)
+    sd, od = tmp_path / "s", tmp_path / "o"
+    state = State(cfg=cfg)
+    ok = Engine(state, DigitalProductTask(cfg), MockBackend(seed=1, max_calls=10),
+                sd, od, log=lambda *_: None).run()
+    assert ok is False
+    saved = State.load(sd)
+    assert saved.round_done < 3 and saved.calls_total == 10
+    ok = Engine(saved, DigitalProductTask(cfg), MockBackend(seed=2), sd, od,
+                log=lambda *_: None).run()
+    assert ok is True
+    final = State.load(sd)
+    assert final.round_done == 3
+    for a in final.agents:  # nobody attempted the same round twice
+        rounds = [h["round"] for h in a.history]
+        assert len(rounds) == len(set(rounds))
+
+
+def test_packaging_and_sales_import(tmp_path):
+    cfg = Config(backend="mock", population=2, rounds=1, min_words=100,
+                 package_threshold=7)
+    sd, od = tmp_path / "s", tmp_path / "o"
+    state = State(cfg=cfg)
+    llm = MockBackend(responder=judge_responder(score=8))
+    Engine(state, DigitalProductTask(cfg), llm, sd, od, log=lambda *_: None).run()
+    entry = State.load(sd).catalogue[0]
+    folder = od / "ready" / entry["slug"]
+    assert (folder / "product.pdf").read_bytes()[:4] == b"%PDF"
+    assert "created with the help of AI" in (folder / "listing.md").read_text()
+
+    sales = tmp_path / "sales.csv"
+    with sales.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Item Name", "Sale Price ($)"])
+        w.writerow([entry["title"], "$6.00"])
+        w.writerow([entry["title"], "6"])
+        w.writerow(["Something Else", "3"])
+    matched, unmatched = import_sales(sd, sales, od, log=lambda *_: None)
+    assert matched == {entry["slug"]: 12.0} and "Something Else" in unmatched
+    after = State.load(sd)
+    maker = next(a for a in after.agents if a.id == entry["agent_id"])
+    assert maker.real_revenue == 12.0
+    assert maker.fitness(cfg.sales_weight) > Agent(0, "", None, 0, 0, history=maker.history).fitness(cfg.sales_weight)
+    import_sales(sd, sales, od, log=lambda *_: None)  # idempotent
+    assert next(a for a in State.load(sd).agents if a.id == maker.id).real_revenue == 12.0
+
+
+def test_usage_limit_message_stops_run():
+    from hustle.llm import Backend, LLMError
+
+    class Limited(Backend):
+        def _complete(self, *a):
+            raise LLMError("claude -p error: Claude AI usage limit reached|1767225600")
+    with pytest.raises(StopRun):
+        Limited().complete("", "hi", "sonnet")

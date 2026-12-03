@@ -1,0 +1,39 @@
+"""Task interface: what agents are asked to do and how the market pays them."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Attempt:
+    """One agent's output for one round, plus how it was scored and paid."""
+    artifact: dict | None          # what the agent produced (None if unparseable)
+    score: float                   # 0-10 quality score after penalties
+    compliant: bool                # passed the hard compliance gate
+    profit: float                  # balance change this round
+    breakdown: dict = field(default_factory=dict)  # judges, penalties, issues
+
+
+class Task:
+    """A market. Subclasses define the ancestor strategy and the three steps."""
+
+    name = "base"
+    ancestor = ""
+
+    def generate(self, llm, harness, ctx) -> dict | None:
+        raise NotImplementedError
+
+    def score(self, llm, artifact, ctx) -> dict:
+        """Return {"score": float, "compliant": bool, ...breakdown}."""
+        raise NotImplementedError
+
+    def profit(self, score, compliant) -> float:
+        raise NotImplementedError
+
+    def attempt(self, llm, harness, ctx) -> Attempt:
+        artifact = self.generate(llm, harness, ctx)
+        if artifact is None:
+            return Attempt(None, 0.0, False, self.profit(0.0, False),
+                           {"issues": ["output was not valid product JSON"]})
+        s = self.score(llm, artifact, ctx)
+        return Attempt(artifact, s["score"], s["compliant"],
+                       self.profit(s["score"], s["compliant"]), s)

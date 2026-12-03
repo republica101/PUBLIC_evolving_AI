@@ -1,5 +1,10 @@
 # Evolution of LLM agents in simple simulated markets
 
+> **Fork note:** this fork adds [`hustle/`](hustle/README.md), which reuses the
+> evolution engine to evolve AI strategies for designing real digital products.
+> The original paper code below is unchanged.
+
+
 Code and data for the paper. Populations of twenty LLM agents answer arithmetic
 problems under a market rule. Agents differ only in their system prompt. Agents
 that go bankrupt are replaced by mutated copies of successful agents' prompts.

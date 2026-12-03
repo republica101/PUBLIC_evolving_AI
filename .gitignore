@@ -9,3 +9,7 @@ __pycache__/
 
 # OS cruft
 .DS_Store
+
+# hustle run state and generated products
+hustle_state/
+out/
