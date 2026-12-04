@@ -226,9 +226,10 @@ def refine(state_dir, out_dir="out", top=3, iterations=5, patience=2, slug=None,
            min_gain=0.1, backend=None, max_calls=90, model=None, llm=None, log=print):
     state = State.load(state_dir)
     cfg = state.cfg
-    if cfg.task != "online_venture":
-        raise SystemExit("hustle.refine works on online_venture runs.")
+    from .tasks.online_venture import OnlineVentureTask
     task = TASKS[cfg.task](cfg)
+    if not isinstance(task, OnlineVentureTask):
+        raise SystemExit("hustle.refine works on online_venture / scouted_venture runs.")
     if llm is None:
         llm = make_backend(backend or cfg.backend, max_calls=max_calls)
     model = model or cfg.gen_model
