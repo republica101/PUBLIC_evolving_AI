@@ -1,6 +1,6 @@
 # Run progress
 
-Rounds completed: 11. Total model calls: 294.
+Rounds completed: 14. Total model calls: 367.
 
 From round 9 (part-way), willingness to pay is scored only on payment evidence the checker can open, so 'pays' before and after that point is not directly comparable.
 
@@ -17,7 +17,10 @@ From round 9 (part-way), willingness to pay is scored only on payment evidence t
 | 9 | 6 | 5.50 | 5.89 | 4.83 | 6.0 | 5.6 | 4.6 | 5.8 |
 | 10 | 6 | 5.05 | 5.32 | 3.90 | 4.3 | 6.0 | 4.6 | 6.2 |
 | 11 | 6 | 4.78 | 6.00 | 0.00 | 4.8 | 5.9 | 4.5 | 5.8 |
+| 12 | 6 | 5.38 | 5.99 | 4.11 | 4.7 | 6.1 | 4.9 | 6.2 |
+| 13 | 6 | 4.87 | 6.06 | 4.30 | 4.5 | 5.8 | 4.8 | 5.8 |
+| 14 | 6 | 5.08 | 5.73 | 4.75 | 5.0 | 6.3 | 4.2 | 6.3 |
 
 ## Status
 
-running; through round 11
+running; through round 14
