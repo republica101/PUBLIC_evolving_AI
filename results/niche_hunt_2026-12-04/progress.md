@@ -1,6 +1,6 @@
 # Run progress
 
-Rounds completed: 17. Total model calls: 444.
+Rounds completed: 19. Total model calls: 502.
 
 From round 9 (part-way), willingness to pay is scored only on payment evidence the checker can open, so 'pays' before and after that point is not directly comparable.
 
@@ -23,7 +23,9 @@ From round 9 (part-way), willingness to pay is scored only on payment evidence t
 | 15 | 6 | 4.94 | 6.08 | 4.00 | 5.2 | 5.8 | 3.8 | 6.3 |
 | 16 | 6 | 4.69 | 5.66 | 4.05 | 5.7 | 6.4 | 3.1 | 6.2 |
 | 17 | 6 | 4.64 | 5.92 | 3.78 | 4.8 | 5.9 | 3.8 | 5.8 |
+| 18 | 6 | 4.69 | 5.57 | 3.81 | 4.7 | 5.3 | 4.0 | 5.9 |
+| 19 | 6 | 4.45 | 5.66 | 3.67 | 3.7 | 5.4 | 4.8 | 5.5 |
 
 ## Status
 
-running; through round 17
+Stopped overnight after round 19. Reason: plateau: best 3-round median 5.11 (rounds 12-14) not beaten for 5 rounds, and no niche reached 6.5 in the last 5 rounds (best 6.08)
