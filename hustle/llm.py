@@ -62,13 +62,17 @@ class Backend:
         self.retries = retries
         self.backoff = backoff
 
-    def complete(self, system, user, model, temperature=None, max_tokens=8000):
+    def complete(self, system, user, model, temperature=None, max_tokens=8000, tools=None):
+        """tools: e.g. "WebSearch,WebFetch" (claude_code backend only)."""
         if self.max_calls is not None and self.calls >= self.max_calls:
             raise StopRun(f"call budget of {self.max_calls} reached")
         last = None
         for attempt in range(self.retries + 1):
             try:
                 self.calls += 1
+                if tools:
+                    return self._complete(system, user, model, temperature, max_tokens,
+                                          tools=tools)
                 return self._complete(system, user, model, temperature, max_tokens)
             except StopRun:
                 raise
@@ -96,13 +100,14 @@ class ClaudeCodeBackend(Backend):
         self.binary = shutil.which(binary) or binary
         self.timeout = timeout
 
-    def _complete(self, system, user, model, temperature, max_tokens):
+    def _complete(self, system, user, model, temperature, max_tokens, tools=None):
+        tool_args = ["--tools", tools, "--allowed-tools", tools] if tools else ["--tools", ""]
         cmd = [
             self.binary, "-p",
             "--output-format", "json",
             "--model", model,
             "--system-prompt", system or "You are a helpful assistant.",
-            "--tools", "",
+            *tool_args,
             "--strict-mcp-config",
             "--no-session-persistence",
         ]
@@ -140,7 +145,9 @@ class APIBackend(Backend):
                              "--backend claude_code to run on your subscription.")
         self.client = Anthropic(api_key=key)
 
-    def _complete(self, system, user, model, temperature, max_tokens):
+    def _complete(self, system, user, model, temperature, max_tokens, tools=None):
+        if tools:
+            raise LLMError("web research needs --backend claude_code")
         import anthropic
         kwargs = dict(model=API_MODEL_IDS.get(model, model), max_tokens=max_tokens,
                       messages=[{"role": "user", "content": user}])
@@ -167,7 +174,7 @@ class MockBackend(Backend):
         self.rng = random.Random(seed)
         self.responder = responder or self._default
 
-    def _complete(self, system, user, model, temperature, max_tokens):
+    def _complete(self, system, user, model, temperature, max_tokens, tools=None):
         return self.responder(system, user)
 
     _TOPICS = ["meal prep", "garden", "budget", "wedding", "study", "fitness",
@@ -176,6 +183,16 @@ class MockBackend(Backend):
                "habit tracker", "chore chart", "recipe cards"]
 
     def _default(self, system, user):
+        if "MARKET RESEARCHER" in system:
+            return json.dumps({
+                "competitors": [{"name": "ExampleCo", "url": "https://example.com",
+                                 "price": "$10/mo", "overlap": "partial"}],
+                "demand_signals": [{"what": "forum questions", "source_url": "https://example.org"}],
+                "pricing_benchmarks": ["$5-$15/month"], "verified_claims": [],
+                "unsupported_claims": [], "summary": "Mock market: some demand, one competitor."})
+        if "PLAN REVISER" in system:
+            # Return a fresh plan (same shape as a generated one).
+            return self._default("", "online business")
         if "Rewrite the following system prompt" in user:
             parent = user.split('"""')[1].strip()
             return parent + f" Focus on niche #{self.rng.randint(1, 999)}."

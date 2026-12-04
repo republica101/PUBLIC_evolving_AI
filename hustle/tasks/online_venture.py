@@ -266,8 +266,63 @@ def plan_document(v):
     ]
     summary = "\n".join(f"- **{k}:** {val}" for k, val in facts if val)
     hc = "\n".join(f"- {c}" for c in checkpoints) or "- (none listed)"
-    return (f"# Summary\n\n{summary}\n\n## Human checkpoints\n\n{hc}\n\n"
-            f"---\n\n{v.get('plan_markdown', '')}\n")
+    doc = (f"# Summary\n\n{summary}\n\n## Human checkpoints\n\n{hc}\n\n"
+           f"---\n\n{v.get('plan_markdown', '')}\n")
+    evidence = [e for e in (v.get("evidence") or []) if isinstance(e, dict)]
+    if evidence:
+        doc += "\n## Evidence\n\n" + "\n".join(
+            f"- {e.get('claim', '')} ({e.get('url', '')})" for e in evidence) + "\n"
+    return doc
+
+
+RESEARCH_TOOLS = "WebSearch,WebFetch"
+
+RESEARCH_SYSTEM = (
+    "You are a MARKET RESEARCHER. You check business plans against the real market "
+    "using web search. You are independent of the plan's author: do not trust its "
+    "claims; verify them. Be concrete and cite URLs. Output only JSON.")
+
+RESEARCH_USER_TEMPLATE = """Research the real market for the business plan below. Use web search.
+
+Find:
+- the closest existing competitors or substitutes (including free ones), their prices,
+  and how much they overlap with this offering;
+- evidence that the target customer actually has this problem and pays to solve it
+  (forums, reviews, job posts, search interest, market reports);
+- typical prices for comparable products;
+- for each factual claim in the plan (market size, competitor gaps, prices, any cited
+  "evidence" URLs), whether you could verify it.
+
+Plan:
+{plan}
+
+Reply with only this JSON:
+{{"competitors": [{{"name": "...", "url": "...", "price": "...", "overlap": "high|partial|low"}}],
+ "demand_signals": [{{"what": "...", "source_url": "..."}}],
+ "pricing_benchmarks": ["..."],
+ "verified_claims": ["..."],
+ "unsupported_claims": ["..."],
+ "summary": "<3-5 sentences: is there a real, reachable, paying customer, and can this win?>"}}"""
+
+GROUNDING_NOTE = """
+
+INDEPENDENT MARKET RESEARCH (gathered from the web by a separate researcher):
+{dossier}
+
+Base your scores on this evidence, not on your assumptions. Claims in the plan that the
+research contradicts or cannot support should lower the score; a gap the research
+confirms is real should raise it."""
+
+
+def market_check(llm, plan, model):
+    """One web-enabled call that independently researches a plan's market."""
+    shown = json.dumps({k: v for k, v in plan.items()}, indent=1)
+    reply = llm.complete(RESEARCH_SYSTEM, RESEARCH_USER_TEMPLATE.format(plan=shown),
+                         model, max_tokens=4000, tools=RESEARCH_TOOLS)
+    d = extract_json(reply)
+    if not isinstance(d, dict):
+        d = {"summary": "(research reply was not readable JSON)", "raw": (reply or "")[:2000]}
+    return d
 
 
 class OnlineVentureTask(Task):
@@ -320,10 +375,17 @@ class OnlineVentureTask(Task):
         return v if isinstance(v, dict) else None
 
     # -- scoring ----------------------------------------------------------
-    def score(self, llm, v, ctx):
+    def score(self, llm, v, ctx, research=None):
+        """research: ground the judges in an independent web market check
+        (defaults to cfg.research)."""
         issues = compliance_issues(v, self.min_words)
         if issues:
             return {"score": 0.0, "compliant": False, "issues": issues, "judges": {}}
+        if research is None:
+            research = getattr(self.cfg, "research", False)
+        dossier = market_check(llm, v, self.cfg.judge_model) if research else None
+        grounding = (GROUNDING_NOTE.format(dossier=json.dumps(dossier, indent=1))
+                     if dossier else "")
 
         shown = json.dumps(v, indent=1)
         flags = flagged_snippets(v)
@@ -347,7 +409,7 @@ class OnlineVentureTask(Task):
                                "or lower and add the issue \"matches rejected idea\".")
             reply = llm.complete(JUDGE_SYSTEM, JUDGE_USER_TEMPLATE.format(
                 rubric=rubric_text(rubric), plan=shown, criteria_keys=keys,
-                extra=extra) + note + reject_note, self.cfg.judge_model,
+                extra=extra) + note + reject_note + grounding, self.cfg.judge_model,
                 temperature=0.0, max_tokens=1500)
             j = extract_json(reply) or {}
             s, crit = judge_score(j, rubric["criteria"])
@@ -362,7 +424,8 @@ class OnlineVentureTask(Task):
 
         if not compliant:
             return {"score": 0.0, "compliant": False, "issues": issues,
-                    "judges": judges, "flags": flags, "kind": list(kind)}
+                    "judges": judges, "flags": flags, "kind": list(kind),
+                    "research": dossier}
 
         # Viability carries viability_weight; the other judges share the rest.
         others = [j["score"] for n, j in judges.items() if n != "viability"]
@@ -381,7 +444,7 @@ class OnlineVentureTask(Task):
                 "compliant": True, "similarity": round(sim, 3), "flags": flags,
                 "novelty_penalty": round(penalty, 3), "kind": list(kind),
                 "same_kind_before": same_kind, "kind_penalty": round(kind_pen, 3),
-                "issues": issues, "judges": judges}
+                "issues": issues, "judges": judges, "research": dossier}
 
     def profit(self, score, compliant):
         if not compliant:

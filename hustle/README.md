@@ -18,6 +18,29 @@ The final score weights **viability at 50%**, with autonomy and execution at 25%
 
 A compliance gate fines plans involving spam, fake reviews, multiple accounts, evading bot detection, regulated advice, gambling, speculative crypto or promised income. Plans scoring at least 7 are saved to `out/ready/<slug>/` as `plan.md`, `plan.pdf` and `meta.json`.
 
+### Refining the best plans: `hustle.refine`
+```bash
+python -m hustle.refine                         # top 3 plans, up to 5 revisions each
+python -m hustle.refine --slug some-plan --iterations 8
+```
+Evolution changes *strategy prompts*, which barely moves the ideas, and a judge with no market data falls back on guesses. Refinement works on the plans themselves, with judging grounded in real evidence:
+
+1. **v0:** the original plan is re-scored after an **independent web market check**. A separate MARKET RESEARCHER finds competitors, demand signals and price benchmarks, and checks the plan's claims. All judges see this dossier and score against it.
+2. **Revisions:** a web-enabled PLAN REVISER gets the plan, its judges' criteria scores and issues, the dossier and your rejected ideas. It fixes the weaknesses, cites sources in an `evidence` list, and **may pivot** the niche, customer or offering if the evidence says the current one won't work.
+3. **Fresh check per revision:** each revision gets its own new market check before judging, so citing evidence that doesn't hold up counts against it.
+4. **Keep or reject:** a revision is kept only if it beats the best so far by `--min-gain` (0.1). The plan stops after `--patience` (2) rejections in a row or `--iterations` (5).
+
+Every version is saved in `<state-dir>/refinements/<slug>/vN.json`, with `summary.json` alongside. If the run stops on the call budget (`--max-calls`, default 90) or a usage limit, rerun the same command and it continues.
+
+The best version, if it improved, joins the catalogue as `<slug>-refined`. It is packaged if it qualifies, `hustle.build` can pick it (same 9/10 bar), and the original agent gets a fitness bonus.
+
+**Scoring and cost:**
+- Refined scores leave out evolution's novelty and crowded-kind penalties, so they are raw judge scores.
+- Grounded scores are usually *lower* than ungrounded ones at first, because real competitors show up.
+- Web research needs `--backend claude_code`. Each research or revision call is heavier than a normal call, and one plan takes up to about 29 calls.
+
+`--research true` on `hustle.run` grounds every evolution judgement the same way. It doubles the cost per plan, so it is off by default.
+
 ### Building the winner: `hustle.build`
 ```bash
 python -m hustle.build                    # build the top plan, if one scored 9+

@@ -465,3 +465,133 @@ def test_kind_window_and_common_objections():
     OnlineVentureTask(cfg).attempt(MockBackend(responder=respond), "h",
                                    {"catalogue": [dict(n, title="t", fingerprint=[]) for n in new]})
     assert "Common reasons recent plans" in seen[0] and "Free tools exist" in seen[0]
+
+
+# --- web-grounded judging and refinement -----------------------------------
+
+ECHO_CLAUDE = r'''#!/usr/bin/env python3
+import json, sys
+sys.stdin.read()
+print(json.dumps({"is_error": False, "result": json.dumps(sys.argv[1:])}))
+'''
+
+
+def test_tools_reach_claude_code_command_and_api_refuses(tmp_path):
+    from hustle.llm import APIBackend, ClaudeCodeBackend, LLMError
+    fake = tmp_path / "claude"
+    fake.write_text(ECHO_CLAUDE)
+    fake.chmod(0o755)
+    b = ClaudeCodeBackend(binary=str(fake))
+    args = json.loads(b.complete("s", "u", "sonnet", tools="WebSearch,WebFetch"))
+    assert args[args.index("--tools") + 1] == "WebSearch,WebFetch"
+    assert args[args.index("--allowed-tools") + 1] == "WebSearch,WebFetch"
+    plain = json.loads(b.complete("s", "u", "sonnet"))
+    assert plain[plain.index("--tools") + 1] == "" and "--allowed-tools" not in plain
+    api = APIBackend.__new__(APIBackend)
+    with pytest.raises(LLMError, match="claude_code"):
+        api._complete("s", "u", "sonnet", None, 100, tools="WebSearch")
+
+
+DOSSIER = {"competitors": [{"name": "RivalCo", "url": "https://rival.example"}],
+           "summary": "MARKER-DOSSIER"}
+
+
+def refine_responder(judge_scores, names, seen):
+    """Research -> DOSSIER; reviser -> venture named from `names`; judges ->
+    criteria from `judge_scores`. Records prompts in `seen`."""
+    scores, names = iter(judge_scores), iter(names)
+
+    def respond(system, user):
+        seen.append((system, user))
+        if "MARKET RESEARCHER" in system:
+            return json.dumps(DOSSIER)
+        if "PLAN REVISER" in system:
+            v = good_venture(seed=len(seen))
+            v["name"] = next(names)
+            v["evidence"] = [{"claim": "c", "url": "https://e.example"}]
+            return json.dumps(v)
+        if "VENTURE JUDGE" in system:
+            s = next(scores)
+            keys = re.findall(r'"(\w+)": <0-10>', user)
+            out = {"criteria": {k: s for k in keys}, "compliant": True, "issues": ["weak"]}
+            if '"business_model"' in user:
+                out.update(business_model="saas tool", segment="developers")
+            return json.dumps(out)
+        raise AssertionError("unexpected call")
+    return respond
+
+
+def test_research_dossier_reaches_judges():
+    seen = []
+    task = OnlineVentureTask(Config(min_words=100))
+    b = task.score(MockBackend(responder=refine_responder([6] * 3, [], seen)),
+                   good_venture(), {"catalogue": []}, research=True)
+    judge_prompts = [u for s, u in seen if "VENTURE JUDGE" in s]
+    assert len(judge_prompts) == 3 and all("MARKER-DOSSIER" in u for u in judge_prompts)
+    assert b["research"]["summary"] == "MARKER-DOSSIER"
+    # off by default: no research call
+    seen.clear()
+    task.score(MockBackend(responder=refine_responder([6] * 3, [], seen)),
+               good_venture(), {"catalogue": []})
+    assert not any("MARKET RESEARCHER" in s for s, _ in seen)
+
+
+def _refine_state(tmp_path, scores_entry=6.0):
+    from hustle.refine import refine
+    cfg = Config(backend="mock", min_words=100, rejected_file=str(tmp_path / "rej.txt"))
+    (tmp_path / "rej.txt").write_text("# comment\nREJECTED-IDEA-XYZ\n")
+    state = State(cfg=cfg)
+    state.agents.append(Agent(1, "h", None, 0, 100))
+    state.catalogue.append({"slug": "orig", "title": "Changelog Digest", "agent_id": 1,
+                            "round": 1, "score": scores_entry, "fingerprint": [],
+                            "eligible": True})
+    sd = tmp_path / "s"
+    (sd / "transcripts").mkdir(parents=True)
+    (sd / "transcripts" / "r001_a001.json").write_text(
+        json.dumps({"artifact": good_venture()}))
+    state.save(sd)
+    return sd, refine
+
+
+def test_refine_keeps_improvement_rejects_regression_and_stops_on_patience(tmp_path):
+    from hustle.build import load_plan
+    sd, refine = _refine_state(tmp_path)
+    seen = []
+    # v0=5, v1=7 (kept), v2=6.5 (rejected), v3=7.05 (gain < 0.1, rejected) -> patience 2
+    scores = [5] * 3 + [7] * 3 + [6.5] * 3 + [7.05] * 3
+    llm = MockBackend(responder=refine_responder(scores, ["Pivot A", "B", "C"], seen))
+    results, ok = refine(sd, tmp_path / "o", top=1, iterations=5, patience=2,
+                         llm=llm, log=lambda *_: None)
+    assert ok
+    s = results[0]
+    assert [st["kept"] for st in s["steps"]] == [True, True, False, False]
+    assert s["best_version"] == 1 and s["best_score"] == 7.0 and s["done"]
+    # rejected ideas reach the reviser
+    assert any("REJECTED-IDEA-XYZ" in u for sy, u in seen if "PLAN REVISER" in sy)
+    # reviser sees the judges' issues and the dossier
+    rev = [u for sy, u in seen if "PLAN REVISER" in sy][0]
+    assert "weak" in rev and "MARKER-DOSSIER" in rev
+    state = State.load(sd)
+    ref = next(p for p in state.catalogue if p.get("refined_from") == "orig")
+    assert ref["slug"] == "orig-refined" and ref["score"] == 7.0
+    assert ref["plan_path"] == "refinements/orig/v1.json"
+    assert load_plan(sd, ref)["name"] == "Pivot A"
+    assert state.agents[0].refine_bonus == 7.0
+    # rerun is a no-op (seed done; catalogue entry not duplicated)
+    results, ok = refine(sd, tmp_path / "o", top=1, llm=MockBackend(responder=None),
+                         log=lambda *_: None)
+    assert ok and len([p for p in State.load(sd).catalogue if p.get("refined_from")]) == 1
+
+
+def test_refine_resumes_after_call_budget(tmp_path):
+    sd, refine = _refine_state(tmp_path)
+    scores = [5] * 3 + [6] * 3 + [7] * 3
+    # v0 = 4 calls; budget 6 stops mid-way through v1
+    llm = MockBackend(responder=refine_responder(scores, ["A", "B"], []), max_calls=6)
+    results, ok = refine(sd, tmp_path / "o", top=1, iterations=1, llm=llm,
+                         log=lambda *_: None)
+    assert not ok and (sd / "refinements" / "orig" / "v0.json").exists()
+    llm = MockBackend(responder=refine_responder([6] * 3, ["A"], []))
+    results, ok = refine(sd, tmp_path / "o", top=1, iterations=1, llm=llm,
+                         log=lambda *_: None)
+    assert ok and [st["score"] for st in results[0]["steps"]] == [5.0, 6.0]

@@ -160,8 +160,15 @@ def pick_entry(state, slug=None, min_score=MIN_BUILD_SCORE):
 
 
 def load_plan(state_dir, entry):
-    path = Path(state_dir) / "transcripts" / f"r{entry['round']:03d}_a{entry['agent_id']:03d}.json"
-    artifact = json.loads(path.read_text()).get("artifact")
+    """The plan behind a catalogue entry. Refined plans (hustle.refine) carry a
+    plan_path relative to the state dir; evolved ones live in transcripts/."""
+    if entry.get("plan_path"):
+        path = Path(state_dir) / entry["plan_path"]
+    else:
+        path = (Path(state_dir) / "transcripts"
+                / f"r{entry['round']:03d}_a{entry['agent_id']:03d}.json")
+    data = json.loads(path.read_text())
+    artifact = data.get("artifact") or data.get("plan")
     if not artifact:
         raise SystemExit(f"No plan found in {path}")
     return artifact

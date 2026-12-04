@@ -21,6 +21,14 @@ from .llm import make_backend
 from .tasks import TASKS
 
 
+def _bool(v):
+    if str(v).lower() in ("1", "true", "yes", "on"):
+        return True
+    if str(v).lower() in ("0", "false", "no", "off"):
+        return False
+    raise argparse.ArgumentTypeError(f"expected true/false, got {v!r}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m hustle.run",
                                  description="Evolve digital-product strategies.")
@@ -45,6 +53,8 @@ def main(argv=None):
             continue
         flag = "--" + f.name.replace("_", "-")
         typ = type(f.default) if f.default is not None else str
+        if typ is bool:   # bool("False") is True, so parse the words ourselves
+            typ = _bool
         extra = {"choices": sorted(TASKS)} if f.name == "task" else {}
         ap.add_argument(flag, type=typ, default=None, help=f"(default {f.default!r})", **extra)
     args = ap.parse_args(argv)

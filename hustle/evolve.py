@@ -86,7 +86,13 @@ class Config:
     viability_floor: float = 5.0
 
     # Built plans (hustle.build): each build-score point adds this much fitness.
+    # Refined plans (hustle.refine): each point the refined plan scored adds
+    # this much too (refine_bonus).
     build_weight: float = 10.0
+
+    # Ground judging in an independent web market check (claude_code backend
+    # only; one extra, heavier call per plan).
+    research: bool = False
 
     # Real sales: each $1 of real revenue counts as this many balance units.
     sales_weight: float = 50.0
@@ -105,7 +111,8 @@ class Config:
 
 class Agent:
     def __init__(self, id, harness, parent_id, birth_round, balance,
-                 alive=True, history=None, real_revenue=0.0, build_bonus=0.0):
+                 alive=True, history=None, real_revenue=0.0, build_bonus=0.0,
+                 refine_bonus=0.0):
         self.id = id
         self.harness = harness
         self.parent_id = parent_id
@@ -115,6 +122,7 @@ class Agent:
         self.history = history or []
         self.real_revenue = real_revenue
         self.build_bonus = build_bonus   # best build score of this agent's plans
+        self.refine_bonus = refine_bonus # best refined score of this agent's plans
 
     @property
     def n_tasks(self):
@@ -132,7 +140,7 @@ class Agent:
             return 0.0
         proxy = sum(h["profit"] for h in done) / len(done)
         return (proxy + sales_weight * self.real_revenue / len(done)
-                + build_weight * self.build_bonus)
+                + build_weight * (self.build_bonus + self.refine_bonus))
 
     def did_round(self, r):
         return any(h["round"] == r for h in self.history)
@@ -141,7 +149,8 @@ class Agent:
         return dict(id=self.id, harness=self.harness, parent_id=self.parent_id,
                     birth_round=self.birth_round, balance=self.balance,
                     alive=self.alive, history=self.history,
-                    real_revenue=self.real_revenue, build_bonus=self.build_bonus)
+                    real_revenue=self.real_revenue, build_bonus=self.build_bonus,
+                    refine_bonus=self.refine_bonus)
 
 
 @dataclass
@@ -250,7 +259,8 @@ class Engine:
     def choose_parent(self, rng):
         cfg = self.s.cfg
         pool = sorted((a for a in self.s.agents
-                       if (a.alive or a.real_revenue > 0 or a.build_bonus > 0)
+                       if (a.alive or a.real_revenue > 0 or a.build_bonus > 0
+                           or a.refine_bonus > 0)
                        and len(a.settled) >= cfg.burn_in_tasks),
                       key=lambda a: a.fitness(cfg.sales_weight, cfg.build_weight),
                       reverse=True)
