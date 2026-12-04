@@ -183,6 +183,18 @@ class MockBackend(Backend):
                "habit tracker", "chore chart", "recipe cards"]
 
     def _default(self, system, user):
+        if "GAP CHECKER" in system:
+            return json.dumps({"verdict": "partly_served", "demand_verified": 6,
+                               "competition_open": 5, "competitors": [
+                                   {"name": "ExampleCo", "url": "https://example.com",
+                                    "how_well_it_serves": "partly"}],
+                               "notes": "Mock check."})
+        if "OPPORTUNITY SCOUT" in system:
+            t = self.rng.choice(self._TOPICS)
+            return json.dumps({"problem": f"{t} admin is manual", "customer": "small firms",
+                               "evidence": [{"what": "forum thread", "url": "https://example.org"}],
+                               "existing_solutions": [], "why_now": "new rule",
+                               "payment_signal": "people pay freelancers"})
         if "MARKET RESEARCHER" in system:
             return json.dumps({
                 "competitors": [{"name": "ExampleCo", "url": "https://example.com",

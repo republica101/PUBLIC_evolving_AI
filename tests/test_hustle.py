@@ -595,3 +595,90 @@ def test_refine_resumes_after_call_budget(tmp_path):
     results, ok = refine(sd, tmp_path / "o", top=1, iterations=1, llm=llm,
                          log=lambda *_: None)
     assert ok and [st["score"] for st in results[0]["steps"]] == [5.0, 6.0]
+
+
+# --- research-first (scouted) ventures ---------------------------------------
+
+def scout_responder(verdicts, judge=6, seen=None):
+    """Scout -> a gap; GAP CHECKER -> next verdict from `verdicts`; plan -> venture;
+    MARKET RESEARCHER -> DOSSIER; judges -> `judge`."""
+    verdicts = iter(verdicts)
+    seen = seen if seen is not None else []
+    n = {"scout": 0}
+
+    def respond(system, user):
+        seen.append((system, user))
+        if "Rewrite the following system prompt" in user:
+            return user.split('"""')[1].strip() + " +m"
+        if "OPPORTUNITY SCOUT" in system:
+            n["scout"] += 1
+            return json.dumps({"problem": f"GAP-{n['scout']}", "customer": "c",
+                               "evidence": [{"what": "w", "url": "https://u.example"}]})
+        if "GAP CHECKER" in system:
+            v = next(verdicts)
+            return json.dumps({"verdict": v, "demand_verified": 7 if v == "open" else 5,
+                               "competition_open": 7 if v == "open" else 1,
+                               "competitors": [{"name": "RivalX"}], "notes": "NOTE-" + v})
+        if "MARKET RESEARCHER" in system:
+            return json.dumps(DOSSIER)
+        if "VENTURE JUDGE" in system:
+            keys = re.findall(r'"(\w+)": <0-10>', user)
+            out = {"criteria": {k: judge for k in keys}, "compliant": True, "issues": []}
+            if '"business_model"' in user:
+                out.update(business_model="saas tool", segment="developers")
+            return json.dumps(out)
+        v = good_venture(seed=len(seen))
+        v["gap_check"] = {"verdict": "FORGED"}   # agents can't overwrite the check
+        return json.dumps(v)
+    return respond
+
+
+def test_scouted_open_gap_flows_to_plan_and_judges():
+    from hustle.tasks.scouted_venture import ScoutedVentureTask
+    seen = []
+    task = ScoutedVentureTask(Config(min_words=100))
+    att = task.attempt(MockBackend(responder=scout_responder(["open"], seen=seen)),
+                       "HARNESS-X", {"catalogue": []})
+    systems = [s for s, _ in seen]
+    assert sum("OPPORTUNITY SCOUT" in s for s in systems) == 1      # no retry
+    assert any(s.startswith("HARNESS-X") and "OPPORTUNITY SCOUT" in s for s in systems)
+    plan_prompt = next(u for s, u in seen if s == "HARNESS-X")
+    assert "GAP-1" in plan_prompt and "NOTE-open" in plan_prompt
+    assert any("MARKET RESEARCHER" in s for s in systems)            # research always on
+    assert att.artifact["opportunity"]["problem"] == "GAP-1"
+    assert att.artifact["gap_check"]["verdict"] == "open"           # not FORGED
+    judge_prompts = [u for s, u in seen if "VENTURE JUDGE" in s]
+    assert all("GAP-1" in u and "MARKER-DOSSIER" in u for u in judge_prompts)
+    assert att.compliant and att.score == 6
+
+
+def test_scouted_served_gap_retries_once_and_keeps_better():
+    from hustle.tasks.scouted_venture import ScoutedVentureTask
+    seen = []
+    task = ScoutedVentureTask(Config(min_words=100))
+    att = task.attempt(MockBackend(responder=scout_responder(["served", "open"], seen=seen)),
+                       "H", {"catalogue": []})
+    scouts = [u for s, u in seen if "OPPORTUNITY SCOUT" in s]
+    assert len(scouts) == 2 and "NOTE-served" in scouts[1] and "RivalX" in scouts[1]
+    assert att.artifact["opportunity"]["problem"] == "GAP-2"
+    # both weak: still exactly one retry, stronger (here: first) kept
+    seen.clear()
+    att = task.attempt(MockBackend(responder=scout_responder(["served", "served"], seen=seen)),
+                       "H", {"catalogue": []})
+    assert sum("OPPORTUNITY SCOUT" in s for s, _ in seen) == 2
+    assert att.artifact["gap_tries"] == 2
+
+
+def test_scouted_seeding_lenses_and_gap_feedback(tmp_path):
+    from hustle.tasks.scouted_venture import LENSES, ScoutedVentureTask
+    cfg = Config(backend="mock", task="scouted_venture", population=3, rounds=1,
+                 min_words=100, informed_mutation=True)
+    state = State(cfg=cfg)
+    eng = Engine(state, ScoutedVentureTask(cfg),
+                 MockBackend(responder=scout_responder(["served"] * 20)),
+                 tmp_path / "s", tmp_path / "o", log=lambda *_: None)
+    eng.run()
+    seeds = [a.harness for a in state.agents[:3]]
+    assert all(LENSES[i] in seeds[i] for i in range(3))
+    fb = eng.parent_feedback(state.agents[0])
+    assert fb and fb[0].startswith("gap check: verdict served") and "RivalX" in fb[0]

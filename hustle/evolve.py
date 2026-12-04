@@ -270,7 +270,13 @@ class Engine:
         cfg = self.s.cfg
         while len(self.s.living) < cfg.population:
             parent = self.choose_parent(rng)
-            harness = parent.harness if parent else self.task.ancestor
+            if parent:
+                harness = parent.harness
+            elif hasattr(self.task, "ancestors"):   # varied seeds, e.g. one lens each
+                seeds = self.task.ancestors(cfg.population)
+                harness = seeds[len(self.s.agents) % len(seeds)]
+            else:
+                harness = self.task.ancestor
             feedback = self.parent_feedback(parent) if (parent and cfg.informed_mutation) else []
             child = self.new_agent(mutate(self.llm, cfg, harness, feedback),
                                    parent.id if parent else None, birth_round)
@@ -283,10 +289,18 @@ class Engine:
         for h in sorted(parent.history, key=lambda h: -h["round"]):
             path = self.state_dir / "transcripts" / f"r{h['round']:03d}_a{parent.id:03d}.json"
             try:
-                bd = json.loads(path.read_text()).get("breakdown") or {}
+                data = json.loads(path.read_text())
+                bd = data.get("breakdown") or {}
             except (OSError, json.JSONDecodeError):
                 continue
             issues = []
+            gc = (data.get("artifact") or {}).get("gap_check") or {}
+            if gc:
+                names = ", ".join(str(c.get("name")) for c in (gc.get("competitors") or [])[:4]
+                                  if isinstance(c, dict))
+                issues.append(f"gap check: verdict {gc.get('verdict')}"
+                              + (f"; already served by {names}" if names else "")
+                              + f". {str(gc.get('notes', ''))[:300]}")
             for name, j in (bd.get("judges") or {}).items():
                 issues += [f"{name}: {i}" for i in (j.get("issues") or [])[:3]]
             if issues:
@@ -370,6 +384,11 @@ class Engine:
             self.log(f"  a{agent.id:03d} {mark} score={att.score:4.2f} "
                      f"profit={profit:>7} bal={agent.balance:+7.0f}  {title[:40]}"
                      + (f"  [{kind[0]} / {kind[1]}]" if kind else ""))
+            gc = (att.artifact or {}).get("gap_check")
+            if gc:
+                gap = str(((att.artifact or {}).get("opportunity") or {}).get("problem", ""))
+                self.log(f"        gap [{gc.get('verdict')}, demand {gc.get('demand_verified')}, "
+                         f"open {gc.get('competition_open')}]: {gap[:90]}")
             if not att.compliant:
                 self.log(f"        issues: {'; '.join(map(str, att.breakdown.get('issues', [])))[:150]}")
             self._checkpoint()

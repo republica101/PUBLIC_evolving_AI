@@ -2,3 +2,6 @@
 # or close variants; judges score close matches 2/10 or less on viability.
 # Re-read every round, so you can add lines while a run is going.
 Alerts about local-government meeting agendas, minutes or public notices for businesses or residents (e.g. AgendaWatch, AgendaBeacon): weak demand, cities' agenda systems already send alerts
+Certificate-of-insurance (COI) tracking and vendor-insurance chasing for contractors or property managers (e.g. CertChase): crowded, bcs/Thimble free, PaperBoss/Certo ~$29/mo
+Converting supplier PDF spec sheets or catalogs into product data for distributors' online stores (e.g. Specwright): crowded, Anglera, Proton, Pumice.ai, BigCommerce built-in
+Timestamped, tamper-evident web-page capture or evidence bundles (e.g. Pagestamp): crowded, PageCrawl, ProofSnap, Page Vault, free Wayback Machine

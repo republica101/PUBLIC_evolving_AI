@@ -18,6 +18,26 @@ The final score weights **viability at 50%**, with autonomy and execution at 25%
 
 A compliance gate fines plans involving spam, fake reviews, multiple accounts, evading bot detection, regulated advice, gambling, speculative crypto or promised income. Plans scoring at least 7 are saved to `out/ready/<slug>/` as `plan.md`, `plan.pdf` and `meta.json`.
 
+### `scouted_venture`: research first, then plan
+```bash
+python -m hustle.run --task scouted_venture --rounds 0 --keep-going --population 6 --max-calls 60 --wait-min 30
+```
+Grounded judging showed that ideas invented first and checked later land in crowded markets. This task flips the order, and each agent's evolving strategy becomes **where and how it hunts for gaps**. Every turn has four steps:
+
+1. **Scout** (web search, using the agent's own strategy): find one underserved demand, with evidence. Examples are complaints, unanswered "is there a tool that…" posts, the same manual work being paid for again and again, regulation or platform changes, and bad reviews of existing tools.
+2. **Gap check** (web search, independent of the agent): visit the cited sources and search hard for products that already solve the problem.
+   - It returns a verdict (open, partly served or served) plus scores for verified demand and for how open the market is.
+   - A served or weak gap gets **one** retry, and the scout is told what already serves it. The stronger gap of the two is kept.
+3. **Plan:** the usual full venture plan, built on the verified gap, with an `evidence` list.
+4. **Judging:** always grounded in an independent web market check.
+   - Judges also see the gap and the check. The harness attaches these after the plan is written, so an agent can't alter them.
+
+**How it seeds and learns:**
+- The first agents each start from a different lens: regulation changes, bad reviews, forum requests, job boards, platform changes, niche professions, rising searches or open data.
+- When an agent dies, its replacement's strategy is rewritten using its parent's gap-check verdict ("already served by X"), so strategies learn where *not* to look.
+
+It costs about 7 calls per plan, or up to 9 with a retry, compared with 4 for `online_venture`, and several of them are web calls. `--backend claude_code` is required.
+
 ### Refining the best plans: `hustle.refine`
 ```bash
 python -m hustle.refine                         # top 3 plans, up to 5 revisions each
