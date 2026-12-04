@@ -36,6 +36,8 @@ def main(argv=None):
     ap.add_argument("--keep-going", action="store_true",
                     help="on a usage limit or call budget, wait --wait-min then continue "
                          "instead of exiting (use with --rounds 0 to run indefinitely)")
+    ap.add_argument("--backup-dir",
+                    help="copy the run state here after every round (a second location)")
     ap.add_argument("--wait-min", type=float, default=60,
                     help="minutes to pause with --keep-going (default 60)")
     for f in fields(Config):
@@ -82,6 +84,7 @@ def main(argv=None):
               f"rounds={cfg.rounds if cfg.rounds > 0 else 'unlimited'} "
               f"max_calls={cfg.max_calls} (previous calls: {state.calls_total})", flush=True)
         engine = Engine(state, task, llm, state_dir, args.out_dir)
+        engine.backup_dir = args.backup_dir
         try:
             ok = engine.run()
         except KeyboardInterrupt:

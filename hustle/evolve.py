@@ -72,6 +72,12 @@ class Config:
     # catalogue entry of the same (business model, customer segment).
     kind_penalty_step: float = 0.12
     kind_penalty_cap: float = 0.5
+    kind_window: int = 24          # only the most recent N catalogue entries count
+
+    # Informed mutation: a child's strategy is rewritten to address the
+    # weaknesses judges found in its parent's latest plan (issues only; the
+    # hidden rubrics are never shown).
+    informed_mutation: bool = True
 
     # Judge weighting (online_venture): viability gets this share of the score,
     # the other judges split the rest. Plans below viability_floor are never
@@ -175,8 +181,30 @@ class State:
         return [a for a in self.agents if a.alive]
 
 
-def mutate(llm, cfg, parent_harness):
-    text = llm.complete("", MUTATION_PROMPT_TEMPLATE.format(parent=parent_harness),
+INFORMED_MUTATION_TEMPLATE = """Rewrite the following system prompt with variation, \
+so that the plans it produces avoid the weaknesses that reviewers found in its \
+most recent plan. Keep what worked. You may change the structure, add or remove \
+constraints, add or remove sentences, change the framing or properties. Output \
+only the rewritten prompt. No preamble, no commentary, no quotation marks around \
+the output.
+
+Reviewers' criticisms of the latest plan:
+{feedback}
+
+System prompt:
+\"\"\"
+{parent}
+\"\"\"
+"""
+
+
+def mutate(llm, cfg, parent_harness, feedback=None):
+    if feedback:
+        prompt = INFORMED_MUTATION_TEMPLATE.format(
+            parent=parent_harness, feedback="\n".join(f"- {f}" for f in feedback))
+    else:
+        prompt = MUTATION_PROMPT_TEMPLATE.format(parent=parent_harness)
+    text = llm.complete("", prompt,
                         cfg.mutation_model, temperature=cfg.mutation_temperature,
                         max_tokens=1500)
     return text.strip().strip('"').strip("'").strip() or parent_harness
@@ -197,6 +225,18 @@ class Engine:
             base = self._calls_base = self.s.calls_total
         self.s.calls_total = base + self.llm.calls
         self.s.save(self.state_dir)
+
+    def backup(self):
+        """Second copy of the run state, if --backup-dir is set."""
+        dest = getattr(self, "backup_dir", None)
+        if not dest:
+            return
+        import shutil
+        dest = Path(dest)
+        try:
+            shutil.copytree(self.state_dir, dest, dirs_exist_ok=True)
+        except OSError as e:
+            self.log(f"  (backup to {dest} failed: {e})")
 
     def new_agent(self, harness, parent_id, birth_round):
         a = Agent(self.s.next_id, harness, parent_id, birth_round,
@@ -221,10 +261,27 @@ class Engine:
         while len(self.s.living) < cfg.population:
             parent = self.choose_parent(rng)
             harness = parent.harness if parent else self.task.ancestor
-            child = self.new_agent(mutate(self.llm, cfg, harness),
+            feedback = self.parent_feedback(parent) if (parent and cfg.informed_mutation) else []
+            child = self.new_agent(mutate(self.llm, cfg, harness, feedback),
                                    parent.id if parent else None, birth_round)
-            self.log(f"  ++ a{child.id:03d} from {('a%03d' % parent.id) if parent else 'ancestor'}: "
+            src = ('a%03d' % parent.id) if parent else 'ancestor'
+            self.log(f"  ++ a{child.id:03d} from {src}{' (informed)' if feedback else ''}: "
                      f"\"{' '.join(child.harness.split())[:70]}...\"")
+
+    def parent_feedback(self, parent, limit=8):
+        """Judge issues on the parent's most recent judged plan."""
+        for h in sorted(parent.history, key=lambda h: -h["round"]):
+            path = self.state_dir / "transcripts" / f"r{h['round']:03d}_a{parent.id:03d}.json"
+            try:
+                bd = json.loads(path.read_text()).get("breakdown") or {}
+            except (OSError, json.JSONDecodeError):
+                continue
+            issues = []
+            for name, j in (bd.get("judges") or {}).items():
+                issues += [f"{name}: {i}" for i in (j.get("issues") or [])[:3]]
+            if issues:
+                return issues[:limit]
+        return []
 
     @property
     def relative(self):
@@ -281,7 +338,10 @@ class Engine:
                          "fingerprint": sorted(self.task.fingerprint(product)),
                          "packaged": False, "sales_usd": 0.0,
                          "kind": att.breakdown.get("kind"),
-                         "eligible": self.task.eligible(att.breakdown)}
+                         "eligible": self.task.eligible(att.breakdown),
+                         "top_issues": [str(i)[:200] for i in
+                                        ((att.breakdown.get("judges") or {})
+                                         .get("viability", {}).get("issues") or [])[:3]]}
                 if att.score >= cfg.package_threshold and entry["eligible"]:
                     self.task.package(self.out_dir, slug, product, att, agent.id, r)
                     entry["packaged"] = True
@@ -314,6 +374,7 @@ class Engine:
         self.refill(r, rng)
         self.s.round_done = r
         self._checkpoint()
+        self.backup()
         write_index(self.out_dir, self.s.catalogue)
 
     def run(self):

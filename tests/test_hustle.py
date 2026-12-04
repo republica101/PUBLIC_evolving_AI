@@ -412,3 +412,56 @@ def test_keep_going_pauses_and_finishes(tmp_path, capsys):
     assert e.value.code == 0
     assert "Paused (call budget)" in capsys.readouterr().out
     assert State.load(tmp_path / "s").round_done == 3
+
+
+# --- informed mutation, objections, windowed kinds -------------------------
+
+def test_informed_mutation_uses_parent_judge_issues(tmp_path):
+    cfg = Config(backend="mock", population=2, rounds=1, min_words=100, parent_top_k=1,
+                 kind_penalty_step=0)
+    scores = iter([8] * 3 + [2] * 3)      # agent 1 strong, agent 2 goes bankrupt
+    prompts = []
+
+    def respond(system, user):
+        if "Rewrite the following system prompt" in user:
+            prompts.append(user)
+            return user.split('"""')[1].strip() + " +m"
+        if "VENTURE JUDGE" in system:
+            s = next(scores)
+            keys = re.findall(r'"(\w+)": <0-10>', user)
+            return json.dumps({"criteria": {k: s for k in keys}, "compliant": True,
+                               "issues": ["free alternatives exist"]})
+        return json.dumps(good_venture(seed=random.random()))
+    state, eng = _engine(tmp_path, cfg, respond)
+    for i in range(2):
+        eng.new_agent(f"s{i}", None, 0)
+    eng.run()
+    assert len(prompts) == 1, "the bankrupt agent should have been replaced once"
+    assert "Reviewers' criticisms" in prompts[0] and "free alternatives exist" in prompts[0]
+    # without feedback, the paper's template is used unchanged
+    from hustle.evolve import mutate
+    seen = []
+    mutate(MockBackend(responder=lambda s, u: seen.append(u) or "x"), cfg, "p", [])
+    assert seen[0].startswith("Rewrite the following system prompt with variation. ")
+
+
+def test_kind_window_and_common_objections():
+    from hustle.tasks.online_venture import common_objections, kind_counts
+    old = [{"kind": ["saas tool", "developers"]}] * 30
+    new = [{"kind": ["marketplace", "creators"], "top_issues": ["Free tools exist"]}] * 3
+    assert kind_counts(old + new, 24) == {("saas tool", "developers"): 21,
+                                          ("marketplace", "creators"): 3}
+    assert kind_counts(old + new, 3) == {("marketplace", "creators"): 3}
+    assert common_objections(new) == ["Free tools exist"]
+
+    cfg = Config(min_words=100)
+    seen = []
+
+    def respond(system, user):
+        if "VENTURE JUDGE" in system:
+            return json.dumps({"score": 6, "compliant": True, "issues": []})
+        seen.append(user)
+        return json.dumps(good_venture())
+    OnlineVentureTask(cfg).attempt(MockBackend(responder=respond), "h",
+                                   {"catalogue": [dict(n, title="t", fingerprint=[]) for n in new]})
+    assert "Common reasons recent plans" in seen[0] and "Free tools exist" in seen[0]

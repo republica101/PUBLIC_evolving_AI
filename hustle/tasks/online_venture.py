@@ -214,9 +214,22 @@ def load_rejected(path):
     return [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]
 
 
-def kind_counts(catalogue):
+def common_objections(catalogue, recent=12, top=5):
+    """Viability issues from the most recent catalogue entries, most common
+    first (exact repeats are rare, so recency breaks ties)."""
+    seen, out = set(), []
+    issues = [i for p in reversed(catalogue[-recent:]) for i in (p.get("top_issues") or [])]
+    for i in issues:
+        key = i.lower()[:60]
+        if key not in seen and "flagged phrase" not in key and "rules them out" not in key:
+            seen.add(key)
+            out.append(i)
+    return out[:top]
+
+
+def kind_counts(catalogue, window=None):
     counts = {}
-    for p in catalogue:
+    for p in (catalogue[-window:] if window else catalogue):
         k = tuple(p.get("kind") or ())
         if len(k) == 2:
             counts[k] = counts.get(k, 0) + 1
@@ -285,11 +298,15 @@ class OnlineVentureTask(Task):
     def generate(self, llm, harness, ctx):
         seen = [p["title"] for p in ctx.get("catalogue", [])][-60:]
         catalogue = "\n".join(f"- {t}" for t in seen) or "(none yet)"
-        counts = kind_counts(ctx.get("catalogue", []))
+        counts = kind_counts(ctx.get("catalogue", []), self.cfg.kind_window)
         crowded = "\n".join(f"- {m} / {seg} ({n} already)" for (m, seg), n in
                             sorted(counts.items(), key=lambda x: -x[1]) if n >= 2) or "(none yet)"
         user = GEN_USER_TEMPLATE.format(catalogue=catalogue, crowded=crowded,
                                         min_words=self.min_words)
+        objections = common_objections(ctx.get("catalogue", []))
+        if objections:
+            user += ("\n\nCommon reasons recent plans were judged weak commercially "
+                     "(avoid these):\n" + "\n".join(f"- {o}" for o in objections))
         rejected = load_rejected(self.cfg.rejected_file)
         if rejected:
             user += ("\n\nIdeas the owner has REJECTED. Never propose these or close "
@@ -357,7 +374,7 @@ class OnlineVentureTask(Task):
                   default=0.0)
         thr = self.cfg.novelty_threshold
         penalty = max(0.0, (sim - thr) / (1 - thr)) if thr < 1 else 0.0
-        same_kind = kind_counts(ctx.get("catalogue", [])).get(kind, 0)
+        same_kind = kind_counts(ctx.get("catalogue", []), self.cfg.kind_window).get(kind, 0)
         kind_pen = min(self.cfg.kind_penalty_cap, self.cfg.kind_penalty_step * same_kind)
         final = raw * (1 - penalty) * (1 - kind_pen)
         return {"score": round(final, 2), "raw_score": round(raw, 2),

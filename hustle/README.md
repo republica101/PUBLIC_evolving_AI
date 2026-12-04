@@ -75,6 +75,14 @@ python -m hustle.run --rounds 0 --keep-going --max-calls 40 --wait-min 30
 ```
 `--rounds 0` means no end. With `--keep-going`, hitting the call budget or your plan's usage limit pauses for `--wait-min` minutes and then continues, instead of exiting. `--max-calls` is then the size of each stretch, which works as a throttle so the run doesn't eat all of your plan's usage. Stop it with Ctrl-C; progress is saved, and `--resume` picks it back up. Run it somewhere that stays on, such as your own computer in `tmux` or `screen`, or a small server.
 
+### How agents learn
+- **Selection:** agents whose plans score above the round's median grow, and those below shrink and eventually go bankrupt.
+- **Informed mutation:** when a bankrupt agent is replaced, the new agent's strategy is rewritten to address the judges' criticisms of its parent's latest plan. Agents see only the issues raised, never the hidden rubrics. Turn it off with `--informed-mutation False`.
+- **Common objections:** every generation request lists the most common recent reasons plans were judged weak commercially.
+- **Kind penalty window:** the penalty for crowded business kinds counts only the last 24 plans (`--kind-window`), so it doesn't keep growing as the catalogue fills.
+
+`--backup-dir DIR` copies the run state there after every round.
+
 ### Rejected ideas
 `rejected_ideas.txt` holds one idea per line, with `#` for comments. Agents are told never to propose these ideas or close variants, and the viability judge scores close matches 2/10 or less. The file is re-read every round, so you can add an idea while a run is going.
 
