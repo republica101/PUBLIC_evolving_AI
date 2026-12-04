@@ -78,6 +78,11 @@ DIG_TEMPLATE = """Here are your candidate leads from a first scan:
 Pick the two most promising and dig deep into each with web search, following
 your playbook: hunt for competitors under several phrasings, look for pricing and
 signs people pay, and work out how the customer can be reached. Then pick ONE.
+
+You must always submit a niche. If no lead clears every kill rule, pick the one
+that fails the fewest and weakest rules, say in "why_untapped" which rule it
+bends and why, and submit it as a normal niche. Never answer "no pick"; a
+rejected-everything turn teaches nobody anything.
 {memory}
 Reply with ONLY this JSON:
 {{"niche": "short name of the niche",
@@ -134,13 +139,20 @@ LESSONS_TEMPLATE = """You maintain a shared list of lessons for a team of AI age
 untapped online business niches. Here are the current lessons:
 {lessons}
 
-Here is what happened this round. Each line shows a niche an agent found, what an
-independent competitor hunter found, and what a demand verifier found:
+Here is what happened this round, best niche first. Each line shows a niche an
+agent found, what an independent competitor hunter found, and what a demand
+verifier found:
 {results}
 
-Update the lessons. Keep the ones that still hold, sharpen vague ones, and add new
-general lessons about WHERE to look and HOW to tell an untapped niche from a served
-one. Lessons must be general strategies, not specific niches. At most {limit} lessons.
+Update the lessons. Lessons must be general strategies, not specific niches, at
+most {limit} in total, and BALANCED:
+- At least half must be FINDING lessons: where to look and what kinds of leads
+  tend to be open and paid for. Draw these from what the best-scoring niches
+  have in common, not only from failures.
+- At most 5 may be FILTERING lessons (reasons to reject a lead). Merge or drop
+  filtering lessons to stay within that; agents that filter too hard end up
+  finding nothing at all.
+Keep lessons that still hold and sharpen vague ones.
 
 Reply with ONLY this JSON: {{"lessons": ["...", "..."]}}"""
 
@@ -150,9 +162,14 @@ checkers said about its latest find.
 
 Write an improved variant of the playbook. Keep the same sections (SOURCES TO
 MINE, SIGNALS THAT COUNT, KILL RULES, COMPETITOR HUNT, PICKING) and the opening
-paragraph, but change the actual tactics: new sources, sharper signals, stricter
-or smarter kill rules, better competitor searches. Use the notebook and the
-feedback to avoid what failed. Try at least one genuinely new idea.
+paragraph, but change the actual tactics. Rules for the rewrite:
+- Add at least one genuinely NEW source or search tactic to SOURCES TO MINE; the
+  biggest gains come from looking somewhere new, not from rejecting more.
+- KILL RULES must not grow: at most {max_kill} rules. A new kill rule must replace
+  or merge an old one. Smarter, not stricter.
+- Keep the whole playbook under about 900 words.
+Use the notebook and the feedback to steer away from areas that failed and toward
+what scored well.
 
 Playbook:
 \"\"\"
@@ -171,6 +188,7 @@ WEIGHTS = {"openness": 0.35, "demand": 0.25, "willingness_to_pay": 0.25,
            "reachability": 0.15}
 REQUIRED = ["niche", "customer", "problem", "evidence"]
 LESSON_LIMIT = 15
+MAX_KILL_RULES = 7
 
 
 def _num(x):
@@ -208,7 +226,7 @@ class NicheHuntTask(Task):
 
     def mutation_prompt(self, parent, feedback, notebook):
         return MUTATION_TEMPLATE.format(
-            parent=parent,
+            parent=parent, max_kill=MAX_KILL_RULES,
             notebook="\n".join(f"- {x}" for x in notebook[-25:]) or "(empty)",
             feedback="\n".join(f"- {x}" for x in feedback) or "(none)")
 
@@ -345,7 +363,7 @@ class NicheHuntTask(Task):
 
     def after_round(self, llm, results, lessons):
         lines = []
-        for agent_id, att in results:
+        for agent_id, att in sorted(results, key=lambda r: -r[1].score):
             n = att.artifact or {}
             if not n:
                 continue

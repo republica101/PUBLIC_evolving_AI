@@ -826,3 +826,22 @@ def test_niche_plans_writes_and_scores_top_niche(tmp_path):
     plan_prompt = next(u for s, u in seen if "entrepreneur" in s)
     assert "Niche 1 zq1" in plan_prompt
     assert (tmp_path / "s" / "plans").exists()
+
+
+def test_niche_prompts_push_finding_over_filtering():
+    from hustle.tasks.niche_hunt import NicheHuntTask, MAX_KILL_RULES
+    task = NicheHuntTask(Config())
+    m = task.mutation_prompt("PB", ["f"], ["n"])
+    assert f"at most {MAX_KILL_RULES} rules" in m and "NEW source" in m
+    seen = []
+    task.attempt(MockBackend(responder=niche_responder(seen=seen)), "P", {"catalogue": []})
+    dig = next(u for _, u in seen if "Pick the two most promising" in u)
+    assert "Never answer \"no pick\"" in dig
+    # lessons prompt lists the best niche first and asks for balance
+    from hustle.tasks.base import Attempt
+    lo = Attempt({"niche": "LOW"}, 2.0, True, 0, {"checks": {"dims": {}}})
+    hi = Attempt({"niche": "HIGH"}, 7.0, True, 0, {"checks": {"dims": {}}})
+    seen.clear()
+    llm = MockBackend(responder=lambda s, u: seen.append(u) or '{"lessons": ["x"]}')
+    assert task.after_round(llm, [(1, lo), (2, hi)], []) == ["x"]
+    assert seen[0].index("HIGH") < seen[0].index("LOW") and "FINDING lessons" in seen[0]
