@@ -1,0 +1,384 @@
+{
+ "slug": "google-merchant-center-misrepresentation-appeal-evidence-pac-plan",
+ "agent_id": 2,
+ "round": 5,
+ "score": 5.54,
+ "breakdown": {
+  "score": 5.54,
+  "raw_score": 5.54,
+  "compliant": true,
+  "similarity": 0.0,
+  "flags": [
+   "[fake reviews] ...ort reviews. 5. **Later (month 4+):** a lightweight Shopify App Store listing. This needs Shopify's app review and a human to handle it. We never buy or write fake reviews, run multiple accounts, or use deceptive urgency. ## 7. Op...",
+   "[multiple accounts] ...Later (month 4+):** a lightweight Shopify App Store listing. This needs Shopify's app review and a human to handle it. We never buy or write fake reviews, run multiple accounts, or use deceptive urgency. ## 7. Operations - **Fulfilment...",
+   "[astroturf] ...ups under the founder's real, disclosed identity and follow each venue's promotion rules. Agents only draft. Posting from the founder's one real account avoids astroturfing and multiple-account violations.\", \"Open and operate a s...",
+   "[evade bot detection] ...rate, rendering pages with Playwright and extracting visible prices, JSON-LD, meta tags and public Shopify product JSON. It does not scrape Google and does not evade bot detection. 3. Reconciliation script (deterministic code, not LLM) com..."
+  ],
+  "novelty_penalty": 0.0,
+  "kind": [
+   "productized service",
+   "e-commerce sellers"
+  ],
+  "same_kind_before": 0,
+  "kind_penalty": 0.0,
+  "issues": [
+   "viability: Competitive gap overstated: ShieldKit Pro already offers appeal letters, price-rejection and name/address/phone mismatch detection, and monitoring",
+   "viability: GMCSuspension already sells a $99 one-time audit, so the 'lower price' claim is false and the $99 entry tier has no price edge",
+   "viability: Plan misreported ShieldKit as 1.2 stars from 6 reviews; research found 3.5 from 2 reviews",
+   "viability: Gig price upper bound of $499 unconfirmed; Fiverr gigs mostly $50-$200 with several advertising guarantees",
+   "viability: Willingness to pay unproven (plan's own score 5/10); a $99-$179 post-rejection audit competes with free tiers and $50-$200 gigs",
+   "viability: No evidence that an audit, re-crawl and evidence file improves reinstatement odds; the single cited case was permanently suspended after fixes",
+   "autonomy: Flagged phrases (fake reviews, multiple accounts, astroturfing, evading bot detection) appear only as explicit prohibitions, so they are not violations.",
+   "autonomy: Claimed 80% autonomy is slightly high: the plan itself requires human review of the first 50 reports, then 1-in-5 spot checks, plus human posting, policy reading, refunds and legal review. Realistic share is closer to 60-70%.",
+   "autonomy: The competitor gap is overstated. ShieldKit Pro already offers appeal letters, price-rejection detection, identity mismatch checks and monitoring, and GMCSuspension already sells a $99 audit. The plan's 'lower price' claim against GMCSuspension is false.",
+   "autonomy: The plan misreports ShieldKit's rating (1.2 from 6 reviews vs 3.5 from 2 in research) and the $499 gig ceiling (research found about $50-$200). These are evidence errors, not tool-availability errors.",
+   "autonomy: The crawler cannot reproduce what Google's crawler saw (regional pricing, Shopify Markets). The plan admits this, but it limits how useful an automated audit is.",
+   "autonomy: The unproven value of the offer lowers confidence in agent-delivered diagnosis: the sole permanent-suspension example was not reversed after the likely cause was fixed. The $3,500 month-12 revenue has no conversion data behind it.",
+   "execution: Competitor gap overstated: research shows ShieldKit Pro already offers appeal letters, price-rejection detection, name/address/phone mismatch checks and monitoring, so the 'pre-suspension only' claim is contradicted",
+   "execution: Plan claims a lower price than GMCSuspension-style services, but GMCSuspension is already $99, the same as the entry tier, so the claim is false",
+   "execution: ShieldKit rating in the plan (1.2 from 6 reviews) conflicts with the fetched 3.5 from 2 reviews",
+   "execution: $499 gig price ceiling unconfirmed; research found about $50-$200, which weakens the pricing rationale",
+   "execution: Month-12 revenue of $3,500 (14 packs, 6 audits, 45 subscribers) rests on no conversion data; the plan itself rates willingness to pay at 5/10",
+   "execution: Revenue arithmetic is internally consistent (14x179 + 6x99 + 45x19 is about $3,955/yr-equivalent mix, not clearly $3,500 monthly or cumulative); the basis of the figure is ambiguous"
+  ],
+  "judges": {
+   "viability": {
+    "score": 4.2,
+    "criteria": {
+     "customer_need": 5.2,
+     "competitive_edge": 3.4,
+     "numbers_realism": 4.6,
+     "income_potential": 3.6
+    },
+    "compliant": true,
+    "issues": [
+     "Competitive gap overstated: ShieldKit Pro already offers appeal letters, price-rejection and name/address/phone mismatch detection, and monitoring",
+     "GMCSuspension already sells a $99 one-time audit, so the 'lower price' claim is false and the $99 entry tier has no price edge",
+     "Plan misreported ShieldKit as 1.2 stars from 6 reviews; research found 3.5 from 2 reviews",
+     "Gig price upper bound of $499 unconfirmed; Fiverr gigs mostly $50-$200 with several advertising guarantees",
+     "Willingness to pay unproven (plan's own score 5/10); a $99-$179 post-rejection audit competes with free tiers and $50-$200 gigs",
+     "No evidence that an audit, re-crawl and evidence file improves reinstatement odds; the single cited case was permanently suspended after fixes",
+     "Month-12 revenue of $3,500 (14 packs, 6 audits, 45 subscribers) has no conversion data behind it; 45 monitor subscribers is optimistic against a free ShieldKit tier",
+     "Human review of the first 50 reports plus a lawyer review make the 80% autonomy claim and the margin at this volume look generous",
+     "Acquisition channels (Reddit, Facebook, Upwork) unverified; only Shopify Community checked, and promotional posting there is restricted",
+     "Market is small and lumpy; many suspended merchants are dropshippers with possibly genuine misrepresentation, which the plan must decline",
+     "Compliance flags are false positives: fake reviews, multiple accounts, astroturfing and bot-detection evasion are explicitly ruled out; the plan disclaims guarantees and legal advice"
+    ]
+   },
+   "autonomy": {
+    "score": 7.1,
+    "criteria": {
+     "agent_share": 6.3,
+     "checkpoint_honesty": 8.2,
+     "tool_feasibility": 6.8
+    },
+    "compliant": true,
+    "issues": [
+     "Flagged phrases (fake reviews, multiple accounts, astroturfing, evading bot detection) appear only as explicit prohibitions, so they are not violations.",
+     "Claimed 80% autonomy is slightly high: the plan itself requires human review of the first 50 reports, then 1-in-5 spot checks, plus human posting, policy reading, refunds and legal review. Realistic share is closer to 60-70%.",
+     "The competitor gap is overstated. ShieldKit Pro already offers appeal letters, price-rejection detection, identity mismatch checks and monitoring, and GMCSuspension already sells a $99 audit. The plan's 'lower price' claim against GMCSuspension is false.",
+     "The plan misreports ShieldKit's rating (1.2 from 6 reviews vs 3.5 from 2 in research) and the $499 gig ceiling (research found about $50-$200). These are evidence errors, not tool-availability errors.",
+     "The crawler cannot reproduce what Google's crawler saw (regional pricing, Shopify Markets). The plan admits this, but it limits how useful an automated audit is.",
+     "The unproven value of the offer lowers confidence in agent-delivered diagnosis: the sole permanent-suspension example was not reversed after the likely cause was fixed. The $3,500 month-12 revenue has no conversion data behind it.",
+     "Tools are real and automatable: Next.js, Supabase, Stripe Checkout, Playwright, Resend, Plausible, public Shopify product JSON. Weak spots are customers having to export feeds and CSVs by hand, and the Shopify App Store review and Fiverr/Upwork AI-use rules, which the plan flags.",
+     "Checkpoints are thorough and candid: lawyer review, Stripe KYC and tax, the founder posting under a real identity, a human-triaged decline of deceptive stores, and the merchant submitting the appeal themselves. Refund handling and chargebacks are covered. Not covered: Stripe's high-risk or restricted-business review of a service that touches Google appeals, and EU VAT on digital sales to consumers."
+    ]
+   },
+   "execution": {
+    "score": 6.67,
+    "criteria": {
+     "completeness": 7.6,
+     "specificity": 7.0,
+     "consistency": 5.4
+    },
+    "compliant": true,
+    "issues": [
+     "Competitor gap overstated: research shows ShieldKit Pro already offers appeal letters, price-rejection detection, name/address/phone mismatch checks and monitoring, so the 'pre-suspension only' claim is contradicted",
+     "Plan claims a lower price than GMCSuspension-style services, but GMCSuspension is already $99, the same as the entry tier, so the claim is false",
+     "ShieldKit rating in the plan (1.2 from 6 reviews) conflicts with the fetched 3.5 from 2 reviews",
+     "$499 gig price ceiling unconfirmed; research found about $50-$200, which weakens the pricing rationale",
+     "Month-12 revenue of $3,500 (14 packs, 6 audits, 45 subscribers) rests on no conversion data; the plan itself rates willingness to pay at 5/10",
+     "Revenue arithmetic is internally consistent (14x179 + 6x99 + 45x19 is about $3,955/yr-equivalent mix, not clearly $3,500 monthly or cumulative); the basis of the figure is ambiguous",
+     "Monthly cost of $250 is roughly equal to or above plausible month-12 revenue, so margin is unclear, though the plan calls it 'positive but modest'",
+     "No evidence that a re-crawl and evidence file improves reinstatement odds; the cited thread shows a permanent suspension even after the likely cause was fixed",
+     "Sequencing inconsistency: spends about $400 on a lawyer review before validating willingness to pay, while the kill test only comes after 10 pilot customers",
+     "Week-one plan is aggressive: legal pages reach the lawyer on Day 4 but copy publishes on Day 5, so launch precedes legal review; the pilot starts on Day 7 with no demand-generation lead time",
+     "Human review of all of the first 50 orders is heavy against the stated 80% autonomy and the thin $99-$179 prices",
+     "Acquisition channels other than Shopify Community are unverified, and no channel has a volume estimate or conversion funnel",
+     "Service is a high-stakes deliverable with unproven efficacy; disclaimers and decline rules are good, and the merchant submits the appeal themselves",
+     "Compliance: scan phrases only rule out fake reviews, multiple accounts, astroturfing and bot evasion; no income promise and no guarantee. Compliant."
+    ]
+   }
+  },
+  "research": {
+   "competitors": [
+    {
+     "name": "GMCSuspension (gmcsuspension.com)",
+     "url": "https://www.trustpilot.com/review/gmcsuspension.com",
+     "price": "$99 one-time automated audit against 52 GMC requirements, no account access needed. Trustpilot shows 1 review in the last 12 months.",
+     "overlap": "high"
+    },
+    {
+     "name": "ShieldKit: Google Merchant Fix (Shopify app)",
+     "url": "https://apps.shopify.com/shieldkit",
+     "price": "Free (3 checks/month). Pro $29/month or $299/year. Rating 3.5 from 2 reviews on the page I fetched.",
+     "overlap": "high"
+    },
+    {
+     "name": "Fiverr GMC misrepresentation fix gigs (15+ sellers)",
+     "url": "https://fiverr.com/dsign_dev/fix-google-merchant-center-suspension-misrepresentation",
+     "price": "Mostly about $50-$200 in the search results, with 1-8 day turnarounds. Several advertise 'guarantees'. The plan's $499 upper figure was not confirmed.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Upwork productized GMC fix service",
+     "url": "https://www.upwork.com/services/product/marketing-gmc-misrepresentation-fix-suspension-recovery-policy-compliance-2043440385290293910",
+     "price": "Not checked",
+     "overlap": "partial"
+    },
+    {
+     "name": "Merchant Guard: GMC Risk",
+     "url": "https://apps.shopify.com/merchant-guard",
+     "price": "$29/month per the plan. Not re-checked.",
+     "overlap": "low"
+    },
+    {
+     "name": "Other Shopify GMC scanner apps (ClearCheck, Unflag, etc.)",
+     "url": "https://apps.shopify.com/gmc-compliance-tool",
+     "price": "Free tiers. Not individually checked.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Google Merchant Center help and Diagnostics; Shopify Community peer advice",
+     "url": "https://support.google.com/merchants/answer/13693195?hl=en",
+     "price": "Free",
+     "overlap": "low"
+    }
+   ],
+   "demand_signals": [
+    {
+     "what": "Shopify Community thread opened 28 Jul 2026. A French dropship seller fixed a VAT-inclusive vs VAT-exclusive mismatch, every appeal was rejected, and Google declared the suspension permanent on 31 Jul. One reply recommended an independent forensic review. Other replies said recovery is unlikely and noted that dropshippers are common among these posters. The poster says the VAT cause is unconfirmed.",
+     "source_url": "https://community.shopify.com/t/merchant-center-misrepresentation-likely-cause-identified-fixed-all-appeals-still-rejected-any-real-recovery-stories/658263"
+    },
+    {
+     "what": "More than 15 Fiverr listings sell 'fix GMC misrepresentation'. Sellers are competing on this niche, which shows paid demand, though mostly at low prices.",
+     "source_url": "https://fiverr.com/dsign_dev/fix-google-merchant-center-suspension-misrepresentation"
+    },
+    {
+     "what": "Multiple paid tools exist (GMCSuspension at $99, ShieldKit Pro at $29/month). Vendors are building for this problem, but reviews are sparse, so the evidence for buyer volume is weak.",
+     "source_url": "https://apps.shopify.com/shieldkit"
+    }
+   ],
+   "pricing_benchmarks": [
+    "Fiverr gigs: about $50-$200 for a fix, with several days' turnaround.",
+    "GMCSuspension: $99 one-time automated audit and report.",
+    "ShieldKit Pro: $29/month or $299/year, and it includes an appeal letter and daily monitoring.",
+    "Plan's prices: $99 audit, $179 pack, $19/month monitor. These are in line with or above the comparable products, so there is little room to charge more.",
+    "Monitoring at $19/month undercuts ShieldKit at $29/month, but ShieldKit's free tier is the real price anchor."
+   ],
+   "verified_claims": [
+    "Shopify thread 658263 exists, was opened 28 Jul 2026, has 6 replies plus an OP update, and reports a permanent suspension on 31 Jul after VAT fixes.",
+    "Many Fiverr gigs sell GMC misrepresentation fixes, mostly priced $50-$200.",
+    "GMCSuspension exists, sells a $99 one-time audit, and has very few Trustpilot reviews.",
+    "ShieldKit exists with a free plan and a Pro plan, and has very few reviews."
+   ],
+   "unsupported_claims": [
+    "The competitor gap is wrong. ShieldKit Pro already offers appeal letters, price-rejection detection, name/address/phone mismatch detection, and monitoring. It is not 'pre-suspension only'.",
+    "GMCSuspension is already a $99 audit, the same price as this plan's entry tier. The claim of a 'lower price' versus it is false.",
+    "ShieldKit rated '1.2 from 6 reviews' did not match what I fetched (3.5 from 2 reviews).",
+    "The $499 upper price for gigs was not confirmed. The search results showed about $50-$200.",
+    "The claim that merchants will pay $99-$179 for a post-rejection audit is unproven. The plan itself rates willingness to pay at 5/10.",
+    "The reach claims for Reddit, Facebook and Upwork are unverified, as the plan admits. I did not check the Upwork price, Merchant Guard, or the other scanner apps.",
+    "Month-12 revenue of $3,500 (14 packs, 6 audits, 45 subscribers) rests on no conversion data.",
+    "The claim that Google's reasons are not disclosed is supported by the thread, but the claim that a re-crawl and evidence file improves reinstatement odds has no evidence. The thread's poster fixed the likely cause and was still permanently refused."
+   ],
+   "summary": "The pain is real. Merchants are suspended, appeals fail, and people post about it. The paying market looks thin and crowded, though. $50-$200 gigs, a $99 dedicated audit (GMCSuspension), and a $29/month app with appeal letter, price and identity checks (ShieldKit) already cover most of the plan's offering. The claimed gap is overstated. A forensic, evidence-log-and-re-crawl format is a modest differentiator, and the single permanent-suspension example suggests that no deliverable guarantees recovery. This could work as a small side business at roughly $99, but it is unlikely to win on features or price. A cheap pilot should test whether buyers will pay for it before the plan spends on a lawyer review."
+  }
+ },
+ "venture": {
+  "name": "AppealPack for Shopify",
+  "one_liner": "A fixed-price forensic audit and documented appeal packet for Shopify merchants suspended by Google Merchant Center for 'Misrepresentation' who have already had an appeal rejected.",
+  "category": "Productized diagnostic and documentation service (post-suspension audit, with optional monitoring subscription)",
+  "customer": "Small Shopify and dropship merchants whose Google Merchant Center account is suspended for Misrepresentation, usually after one or more rejected appeals. They pay because Shopping and Ads revenue is blocked and a failed final appeal can lead to a permanent suspension, so they want a precise diagnosis and a clean evidence file before using the last appeal.",
+  "offering": "A PDF and web report containing: (1) a price, currency, VAT and availability reconciliation across the merchant's feed, visible page prices, JSON-LD structured data and meta tags; (2) a business-identity consistency check (name, address, phone, email, policies) between the site and the GMC account; (3) a ranked fix list with Shopify-specific instructions; (4) a re-crawl after the merchant applies fixes; (5) a checkout evidence walkthrough checklist; (6) a drafted appeal letter and an evidence log. The merchant submits the appeal themselves. No reinstatement is guaranteed and no legal advice is given.",
+  "revenue_model": "Forensic Audit $99 one-off (audit, fix list, one re-crawl). Appeal Pack $179 one-off (everything in the Audit plus checkout evidence checklist, appeal letter draft, evidence log and one revision after the re-crawl). Drift Monitor $19/month (weekly re-crawl and price/feed drift alerts), offered after the audit. The first 10 pilot customers get the Appeal Pack at $99 in exchange for feedback. A refund is given if we cannot complete the audit with the data supplied.",
+  "startup_cost_usd": 700,
+  "monthly_cost_usd": 250,
+  "month_12_revenue_usd": 3500,
+  "autonomy_pct": 80,
+  "human_checkpoints": [
+   "Have a lawyer review the terms of service, disclaimers (no guarantee, no legal advice, not affiliated with Google), refund policy and privacy policy once before launch, because the agent cannot take legal responsibility.",
+   "Open and verify the business, payment and tax accounts (Stripe, bank, any business registration and sales-tax or VAT obligations). These need a real person's identity and KYC.",
+   "Review every appeal letter and report before delivery for the first 50 orders, then spot-check roughly 1 in 5, because errors in a high-stakes deliverable harm customers and the brand.",
+   "Post in Shopify Community, Reddit and Facebook groups under the founder's real, disclosed identity and follow each venue's promotion rules. Agents only draft. Posting from the founder's one real account avoids astroturfing and multiple-account violations.",
+   "Open and operate a single real Fiverr or Upwork seller account, and check each platform's AI-use and terms rules.",
+   "Handle refunds, chargebacks and angry or distressed customers, because these need judgment and empathy.",
+   "Triage unclear or risky cases (for example products Google prohibits, signs of a genuinely deceptive business, identity documents needed) and decline them, because the service must not help hide real misrepresentation.",
+   "Ask customers for testimonials and outcomes with consent, and publish them honestly, including failures. An agent must never write or invent reviews.",
+   "Update the audit rules when Google changes its misrepresentation policy, since a human must confirm the policy reading.",
+   "The merchant, not us, submits the appeal in their own Merchant Center account and captures real checkout screenshots where needed."
+  ],
+  "evidence": [
+   {
+    "claim": "A Shopify merchant fixed VAT-exclusive metadata and structured data against a VAT-inclusive feed, every appeal was still rejected, and Google called the suspension permanent. This shows the pain and the risk of a failed final appeal.",
+    "url": "https://community.shopify.com/t/merchant-center-misrepresentation-likely-cause-identified-fixed-all-appeals-still-rejected-any-real-recovery-stories/658263"
+   },
+   {
+    "claim": "Peer advice is to fix Diagnostics and then document a full checkout with every price and fee as evidence for the final appeal. A merchant also reported a flag after changing price display.",
+    "url": "https://community.shopify.com/t/google-merchant-center-misrepresentation-suspension-help/639859"
+   },
+   {
+    "claim": "Multiple Shopify Community threads from 2024 to 2026 describe the same Misrepresentation suspension problem.",
+    "url": "https://community.shopify.com/t/merchant-center-misrepresentation-ads-suspension-i-am-completely-stuck-and-have-no-options/571044"
+   },
+   {
+    "claim": "Paid demand: Fiverr gigs sell Google Merchant Center misrepresentation fixes, with search-summary prices of about $50 to $499 (not individually verified).",
+    "url": "https://fiverr.com/dsign_dev/fix-google-merchant-center-suspension-misrepresentation"
+   },
+   {
+    "claim": "More freelance competitors sell the same fix, which confirms demand and also shows the service layer is partly filled.",
+    "url": "https://fiverr.com/stephirish/fix-google-merchant-center-suspension-and-misrepresentation-errors"
+   },
+   {
+    "claim": "Upwork has productized GMC misrepresentation fix services, so a standardised offer is an accepted format.",
+    "url": "https://www.upwork.com/services/product/marketing-gmc-misrepresentation-fix-suspension-recovery-policy-compliance-2043440385290293910"
+   },
+   {
+    "claim": "A dedicated suspension-recovery service with Trustpilot reviews exists, so there is paying demand and a direct competitor.",
+    "url": "https://www.trustpilot.com/review/gmcsuspension.com"
+   },
+   {
+    "claim": "ShieldKit is a site scanner (10-point scan, free plan) with a low rating on few reviews. It does not cover feed vs page vs structured-data price reconciliation or appeal writing.",
+    "url": "https://apps.shopify.com/shieldkit"
+   },
+   {
+    "claim": "Merchant Guard is a $29/month pre-suspension risk scanner with no appeal pack and no reviews.",
+    "url": "https://apps.shopify.com/merchant-guard"
+   },
+   {
+    "claim": "Other Shopify GMC compliance scanner apps are free-tier, new, and have few or no reviews. They are pre-suspension checklists.",
+    "url": "https://apps.shopify.com/gmc-compliance-tool"
+   },
+   {
+    "claim": "Search Engine Land says reinstatement almost always requires several issues to be fixed before appeal, supporting a fix-then-verify-then-appeal sequence.",
+    "url": "https://searchengineland.com/fix-suspended-google-merchant-center-account-474404"
+   },
+   {
+    "claim": "Google's own Merchant Center help and misrepresentation policy are generic and do not say which signal triggered a given suspension.",
+    "url": "https://support.google.com/merchants/answer/13585221?hl=en"
+   },
+   {
+    "claim": "Shopify Community peer advice on what works and what does not is generic and unstandardised.",
+    "url": "https://community.shopify.com/t/gmc-misrepresentation-suspensions-what-actually-works-vs-what-doesn-t/608494"
+   }
+  ],
+  "opportunity": {
+   "niche": "Google Merchant Center misrepresentation appeal evidence pack: price, structured-data and VAT mismatch audit plus appeal letter, for Shopify stores",
+   "customer": "Small Shopify and dropship merchants whose Google Merchant Center account is suspended for 'Misrepresentation' and who have already had one or more appeals rejected",
+   "problem": "Google blocks Shopping and Ads for a vague 'Misrepresentation' reason. Merchants don't know which signal triggered it. Possible triggers include a feed price that differs from the page price or structured data, VAT-inclusive vs VAT-exclusive prices, a changed price display, and business name, address or phone that differs between the site and GMC. Appeals get rejected, and one bad appeal can end in a permanent suspension. They need a precise audit and a documented appeal packet before they use their last appeal.",
+   "evidence": [
+    {
+     "what": "Shopify Community thread opened 28 Jul 2026 (7 replies). The poster fixed VAT-exclusive prices in metadata and structured data against a VAT-inclusive feed, and every appeal was still rejected. On 31 Jul 2026 Google called the suspension permanent and refused a new account. The title asks for 'any real recovery stories'. Verified.",
+     "url": "https://community.shopify.com/t/merchant-center-misrepresentation-likely-cause-identified-fixed-all-appeals-still-rejected-any-real-recovery-stories/658263"
+    },
+    {
+     "what": "Reply in a Shopify thread (via search snippet): fix the Diagnostics tab, then document a full checkout with every price and fee as evidence for the final appeal. A merchant also reports a flag four days after switching to showing only the reduced price. Verified as snippet only.",
+     "url": "https://community.shopify.com/t/google-merchant-center-misrepresentation-suspension-help/639859"
+    },
+    {
+     "what": "Further Shopify Community threads on the same problem, 2024-2026. The first scan counted about 10 in total. I did not read each one in this round.",
+     "url": "https://community.shopify.com/t/merchant-center-misrepresentation-ads-suspension-i-am-completely-stuck-and-have-no-options/571044"
+    },
+    {
+     "what": "At least 8 Fiverr and Contra gigs sell 'fix GMC misrepresentation'. Prices in the search summary run from about $50 to $499, with 1-3 week timelines. Those figures come from the summary and I did not open each gig. This is the money signal.",
+     "url": "https://fiverr.com/dsign_dev/fix-google-merchant-center-suspension-misrepresentation"
+    },
+    {
+     "what": "Search Engine Land guide: reinstatement almost always needs several issues fixed before appeal.",
+     "url": "https://searchengineland.com/fix-suspended-google-merchant-center-account-474404"
+    }
+   ],
+   "competitors_found": [
+    {
+     "name": "Fiverr and Contra freelancers (8+ gigs)",
+     "url": "https://fiverr.com/dsign_dev/fix-google-merchant-center-suspension-misrepresentation",
+     "gap": "About $50-$499. Quality is unvetted, the guarantee claims are unverified, and the work is generic with no standard evidence pack. One gig itself warns that a premature appeal can cause a permanent suspension."
+    },
+    {
+     "name": "ShieldKit: Google Merchant Fix (launched Mar 2026)",
+     "url": "https://apps.shopify.com/shieldkit",
+     "gap": "A 10-point site scan, free plan. Rated 1.2 out of 5 from 6 reviews in the search summary. It checks the site and does not cover feed vs page vs structured-data price reconciliation or appeal writing."
+    },
+    {
+     "name": "Merchant Guard: GMC Risk",
+     "url": "https://apps.shopify.com/merchant-guard",
+     "gap": "$29/month, 0 reviews. A pre-suspension risk scanner with no appeal pack."
+    },
+    {
+     "name": "ClearCheck GMC Compliance, ComplianceGuard AI, GMC Compliance Checker, Unflag, Torhen GMC Rescue, Adwell Shopping Ads Check",
+     "url": "https://apps.shopify.com/gmc-compliance-tool",
+     "gap": "Free-tier scanners with 0-4 reviews each. They are pre-suspension checklists, not post-suspension forensic audits or appeal packets, and none is a decent product under the kill rule."
+    },
+    {
+     "name": "Google's own help and the Diagnostics tab",
+     "url": "https://support.google.com/merchants/answer/6150127?hl=en",
+     "gap": "Generic. It doesn't say which signal triggered the suspension, which is why merchants are stuck."
+    }
+   ],
+   "why_untapped": "This lead bends the competition rule. The service layer is partly filled by Fiverr gigs, and at least 7 free scanner apps exist. But the scanners are new (2026) with almost no reviews, and none meets the 4+ stars from 20+ reviews bar. They are also checklists, not post-appeal diagnosis. The Fiverr gigs are generic and unvetted. The gap is a fixed-price, standardized forensic audit: feed vs page vs JSON-LD price and VAT reconciliation, business-identity consistency, a checkout evidence walkthrough, and a drafted appeal with an evidence log. It is aimed at merchants with a rejected appeal who can't afford a final failure. I found no practitioner threads on Reddit, and no price data other than gig listings.",
+   "payment_signal": "Fiverr and Contra gigs run about $50-$499 per fix, which is the paid-demand evidence. Merchants whose Shopping revenue is blocked have a stated cost, since they cannot run Shopping or Ads. A plausible price is $79-$199 per audit and appeal pack, plus $19-$29/month for monitoring after reinstatement. This is inferred, not verified.",
+   "how_to_reach": "The Shopify Community suspension threads (answering and linking to a free checklist), r/shopify and r/ecommerce, r/PPC and r/GoogleShopping, Facebook groups for Shopify and dropshipping sellers, and Fiverr or Upwork as a marketplace channel. I did not verify the subreddits and Facebook groups in this round, and the Shopify Community was the only channel I verified.",
+   "how_agents_run_it": "The customer submits the store URL, the suspension email text and the appeal history. Agents crawl the site and extract JSON-LD, meta tags, visible prices, policy pages, and contact and business identity. They compare these with the customer's feed export or Shopify product CSV. They flag price, currency, VAT and availability mismatches against Google's misrepresentation policy and produce a fix list with a priority order. After the customer applies the fixes, agents re-crawl to confirm. They then generate a documented checkout walkthrough checklist and a draft appeal letter with an evidence log. The customer submits the appeal themselves, so the service gives no guarantee and no legal advice. Optional monthly monitoring re-crawls for price and feed drift."
+  },
+  "gap_check": {
+   "dims": {
+    "openness": 6.0,
+    "demand": 7.0,
+    "willingness_to_pay": 5.0,
+    "reachability": 6.5
+   },
+   "competitors": [
+    {
+     "name": "Fiverr, Upwork and Contra GMC misrepresentation fix gigs (15+ found)",
+     "url": "https://fiverr.com/stephirish/fix-google-merchant-center-suspension-and-misrepresentation-errors",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "GMCSuspension (gmcsuspension.com), a dedicated suspension-recovery service with Trustpilot reviews",
+     "url": "https://www.trustpilot.com/review/gmcsuspension.com",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Upwork productized GMC misrepresentation fix services",
+     "url": "https://www.upwork.com/services/product/marketing-gmc-misrepresentation-fix-suspension-recovery-policy-compliance-2043440385290293910",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "ShieldKit: Google Merchant Fix",
+     "url": "https://apps.shopify.com/shieldkit",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "Merchant Guard: GMC Risk",
+     "url": "https://apps.shopify.com/merchant-guard",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "Other Shopify GMC compliance scanner apps (ClearCheck, ComplianceGuard AI, Unflag, Torhen and others)",
+     "url": "https://apps.shopify.com/gmc-compliance-tool",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "Google's Merchant Center misrepresentation policy, review-request guidance and Diagnostics",
+     "url": "https://support.google.com/merchants/answer/13585221?hl=en",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "Shopify Community peer advice (for example 'GMC Misrepresentation Suspensions \u2013 What Actually Works vs. What Doesn't') and the Search Engine Land guide",
+     "url": "https://community.shopify.com/t/gmc-misrepresentation-suspensions-what-actually-works-vs-what-doesn-t/608494",
+     "how_well_it_serves": "poorly"
+    }
+   ]
+  }
+ }
+}

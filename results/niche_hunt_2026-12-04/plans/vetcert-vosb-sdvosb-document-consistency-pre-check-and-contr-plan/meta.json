@@ -1,0 +1,405 @@
+{
+ "slug": "vetcert-vosb-sdvosb-document-consistency-pre-check-and-contr-plan",
+ "agent_id": 6,
+ "round": 5,
+ "score": 5.65,
+ "breakdown": {
+  "score": 5.65,
+  "raw_score": 5.65,
+  "compliant": true,
+  "similarity": 0.0,
+  "flags": [
+   "[fake reviews] ...- Week 1-2 pilot: offer 10 free reviews to veteran owners in exchange for honest feedback and, only if they volunteer, a testimonial they write themselves. No fake reviews, ever. The pilot is disclosed as a pilot. - Publish the acc...",
+   "[multiple accounts] ...ws each community's self-promotion rules. Agents monitor for relevant threads and draft answers for the human to post. No automated posting, no sockpuppets, no multiple accounts. 3. **Partnerships (human):** offer APEX Accelerator counse...",
+   "[sockpuppets] ...oduct, and follows each community's self-promotion rules. Agents monitor for relevant threads and draft answers for the human to post. No automated posting, no sockpuppets, no multiple accounts. 3. **Partnerships (human):** offer A..."
+  ],
+  "novelty_penalty": 0.0,
+  "kind": [
+   "productized service",
+   "small businesses"
+  ],
+  "same_kind_before": 0,
+  "kind_penalty": 0.0,
+  "issues": [
+   "viability: Willingness to pay at $149 unproven; checker rated 5/10 and no market size or denial rate found",
+   "viability: SBA reports ~12-day processing and cleared backlog, which weakens urgency",
+   "viability: Free competition is strong: SBA, APEX, SCORE, IVMF, plus free readiness reviews from Cherry Bekaert and FedBiz Access",
+   "viability: Consultant price range $795-$2,000 only partly verified; $1,995 is uncited marketing",
+   "viability: Month-12 revenue of $24K rests on an unsupported ramp to 25-30 reports/month; the plan's own mix implies roughly $4K/month at peak, and cumulative figure looks inconsistent with its own ramp",
+   "viability: Costs likely understated: E&O insurance, attorney review, and human spot-checking time; 80% autonomy is optimistic with 100% initial human review",
+   "autonomy: Claimed 80% autonomy is somewhat generous: 100% human spot-checking initially, human rule validation, legal review, refunds/disputes and relationship outreach cut real agent share to roughly 60-70%",
+   "autonomy: Product sits next to unauthorized practice of law; plan mitigates with disclaimers and attorney review, but wording-fix suggestions and control-gap tables for denial reasons remain a gray area",
+   "autonomy: Reliable extraction and cross-document comparison on scanned, heterogeneous legal packets (OCR, signatures, K-1s) is harder than the plan implies; 90% recall target is untested",
+   "autonomy: Sensitive data handling (tax returns, IDs, possible VA disability info) needs a zero-retention LLM agreement, DPAs and breach response; feasible but costs more than budgeted",
+   "autonomy: Startup budget of $1,500 and monthly $450 look tight given attorney review, E&O insurance and human QA time",
+   "autonomy: Year-12 revenue of $24K rests on an unsupported ramp; research shows no market size or denial rate, free competing readiness reviews, and SBA's ~12-day processing weakens urgency",
+   "execution: Revenue math inconsistent: 25-30 reports/month at $149-$249 is roughly $4-7K/month at the peak, and a ramp from near zero averaging about 12/month yields about $2K/month, so the ~$24K year-one total only works at the optimistic end; 'about 12 reports a month on average' also conflicts with the ramp to 25-30.",
+   "execution: Monthly cost of $450 assumes 40 reports at $3-8 each, but the plan's own volume is 12-30 reports, and the 100% human spot-check labour is not costed.",
+   "execution: Startup items listed (attorney $800-1,000, formation $150-300, tooling $100, paid search $300) sum to about $1,350-1,700, so $1,500 is only roughly consistent. Insurance is unconfirmed.",
+   "execution: Sequencing conflict: the build is estimated at 4-6 weeks part-time, yet the first-week list has a working prototype by day 3, a pilot by day 6 and a go/no-go by day 7, while attorney review is only sent on day 4 and cannot be returned by then.",
+   "execution: Research says to run the pre-sale test before building, but the plan builds first and treats the pre-sale and market-size validation as parallel or later steps; the go/no-go on market size is set on day 2 from unverified data.",
+   "execution: The $795-$2,000 consultant range is unsupported (only $795 verified). The plan ignores FedBiz Access and iQuasar, and free readiness reviews from Cherry Bekaert and FedBiz Access, which undercut the claimed pricing gap."
+  ],
+  "judges": {
+   "viability": {
+    "score": 4.38,
+    "criteria": {
+     "customer_need": 5.0,
+     "competitive_edge": 4.3,
+     "numbers_realism": 4.4,
+     "income_potential": 3.8
+    },
+    "compliant": true,
+    "issues": [
+     "Willingness to pay at $149 unproven; checker rated 5/10 and no market size or denial rate found",
+     "SBA reports ~12-day processing and cleared backlog, which weakens urgency",
+     "Free competition is strong: SBA, APEX, SCORE, IVMF, plus free readiness reviews from Cherry Bekaert and FedBiz Access",
+     "Consultant price range $795-$2,000 only partly verified; $1,995 is uncited marketing",
+     "Month-12 revenue of $24K rests on an unsupported ramp to 25-30 reports/month; the plan's own mix implies roughly $4K/month at peak, and cumulative figure looks inconsistent with its own ramp",
+     "Costs likely understated: E&O insurance, attorney review, and human spot-checking time; 80% autonomy is optimistic with 100% initial human review",
+     "Sits next to unauthorized practice of law; wording suggestions and control-gap mapping to CFR risk being read as legal advice, relies on disclaimers and attorney review",
+     "Handles sensitive data (tax returns, personal IDs, possible disability records), creating security and liability exposure that outweighs a $149 price",
+     "Recertification Watch at $39/yr is a small, 3-year-cycle recurring stream with little retention value",
+     "Accuracy risk: a false clean report could cause a denial and reputational damage; AI extraction on scanned documents is error-prone",
+     "Scanner flags (fake reviews, sockpuppets, multiple accounts) appear only as explicit prohibitions; plan does not do them"
+    ]
+   },
+   "autonomy": {
+    "score": 6.83,
+    "criteria": {
+     "agent_share": 6.1,
+     "checkpoint_honesty": 7.8,
+     "tool_feasibility": 6.6
+    },
+    "compliant": true,
+    "issues": [
+     "Claimed 80% autonomy is somewhat generous: 100% human spot-checking initially, human rule validation, legal review, refunds/disputes and relationship outreach cut real agent share to roughly 60-70%",
+     "Product sits next to unauthorized practice of law; plan mitigates with disclaimers and attorney review, but wording-fix suggestions and control-gap tables for denial reasons remain a gray area",
+     "Reliable extraction and cross-document comparison on scanned, heterogeneous legal packets (OCR, signatures, K-1s) is harder than the plan implies; 90% recall target is untested",
+     "Sensitive data handling (tax returns, IDs, possible VA disability info) needs a zero-retention LLM agreement, DPAs and breach response; feasible but costs more than budgeted",
+     "Startup budget of $1,500 and monthly $450 look tight given attorney review, E&O insurance and human QA time",
+     "Year-12 revenue of $24K rests on an unsupported ramp; research shows no market size or denial rate, free competing readiness reviews, and SBA's ~12-day processing weakens urgency",
+     "Does not name a specific OCR vendor or LLM provider; the 'simple CRM' and OCR choices are generic though plausible",
+     "Compliance flags (fake reviews, sockpuppets, multiple accounts) appear only as explicit prohibitions; no non-compliant practice found"
+    ]
+   },
+   "execution": {
+    "score": 7.03,
+    "criteria": {
+     "completeness": 8.1,
+     "specificity": 7.6,
+     "consistency": 5.4
+    },
+    "compliant": true,
+    "issues": [
+     "Revenue math inconsistent: 25-30 reports/month at $149-$249 is roughly $4-7K/month at the peak, and a ramp from near zero averaging about 12/month yields about $2K/month, so the ~$24K year-one total only works at the optimistic end; 'about 12 reports a month on average' also conflicts with the ramp to 25-30.",
+     "Monthly cost of $450 assumes 40 reports at $3-8 each, but the plan's own volume is 12-30 reports, and the 100% human spot-check labour is not costed.",
+     "Startup items listed (attorney $800-1,000, formation $150-300, tooling $100, paid search $300) sum to about $1,350-1,700, so $1,500 is only roughly consistent. Insurance is unconfirmed.",
+     "Sequencing conflict: the build is estimated at 4-6 weeks part-time, yet the first-week list has a working prototype by day 3, a pilot by day 6 and a go/no-go by day 7, while attorney review is only sent on day 4 and cannot be returned by then.",
+     "Research says to run the pre-sale test before building, but the plan builds first and treats the pre-sale and market-size validation as parallel or later steps; the go/no-go on market size is set on day 2 from unverified data.",
+     "The $795-$2,000 consultant range is unsupported (only $795 verified). The plan ignores FedBiz Access and iQuasar, and free readiness reviews from Cherry Bekaert and FedBiz Access, which undercut the claimed pricing gap.",
+     "The 12-day SBA processing time and cleared backlog weaken the urgency claim, and the plan does not address this.",
+     "Evidence URLs for Cherry Bekaert differ between sections (government-contracts vs government-contracting), and the 'Pilot: 8 of 10' target and the 'under 10 of 100 visitors' stop rule use different bases.",
+     "Compliance is borderline but acceptable: the plan is positioned as a consistency checklist, not legal advice, and has attorney review and sensitive-data controls; the flagged phrases (fake reviews, sockpuppets, multiple accounts) are only prohibitions. The unauthorized-practice-of-law risk remains material, notably the 'wording-fix suggestions' and the drafting of the 128.302 change-log skeleton.",
+     "The Recertification Watch at $39/year plus a $99 re-check, with 30% attach, has no demand support and is a three-year cycle with little near-term revenue."
+    ]
+   }
+  },
+  "research": {
+   "competitors": [
+    {
+     "name": "FEDCON VOSB/SDVOSB certification",
+     "url": "https://fedcon.com/landing/vosb",
+     "price": "$795 flat fee (verified on page); claim that others charge $1,995+ is uncited marketing",
+     "overlap": "partial"
+    },
+    {
+     "name": "Cherry Bekaert veteran certification advisory",
+     "url": "https://www.cbh.com/industries/government-contracting-consulting-services/agencies/veteran-owned-business-certification-advisory-services/",
+     "price": "Quote-based; complimentary fixed-price readiness assessment offered",
+     "overlap": "partial"
+    },
+    {
+     "name": "FedBiz Access",
+     "url": "https://fedbizaccess.com/?p=16915",
+     "price": "Complimentary eligibility review; paid pricing not published",
+     "overlap": "partial"
+    },
+    {
+     "name": "iQuasar SDVOSB/VOSB certification service",
+     "url": "https://iquasar.com/sdvosb-vosb-certification-service/",
+     "price": "Not published",
+     "overlap": "partial"
+    },
+    {
+     "name": "USFCR",
+     "url": "https://blogs.usfcr.com/sdvosb-certification",
+     "price": "Paid registration and certification services; price not verified",
+     "overlap": "low"
+    },
+    {
+     "name": "SBA VetCert portal, fact sheet, vetcert@sba.gov",
+     "url": "https://veterans.certify.sba.gov/",
+     "price": "Free; the application is free",
+     "overlap": "low"
+    },
+    {
+     "name": "APEX Accelerators, Syracuse IVMF, SCORE",
+     "url": "https://ivmf.syracuse.edu/news/how-to-get-your-business-vosb-or-sdvosb-certified",
+     "price": "Free",
+     "overlap": "partial"
+    },
+    {
+     "name": "Government-contracts law firms (Whitcomb, Koprince/SmallGovCon)",
+     "url": "https://www.whitcomblawpc.com/articles/sdvosb-certification-denied-steps-for-veterans",
+     "price": "Hourly or quote-based; not verified",
+     "overlap": "partial"
+    },
+    {
+     "name": "Payhip SDVOSB/VOSB checklist",
+     "url": "https://payhip.com/b/gOcuh",
+     "price": "$37 (from plan; I did not fetch it)",
+     "overlap": "low"
+    }
+   ],
+   "demand_signals": [
+    {
+     "what": "SBA says VetCert approved more than 10,400 VOSB/SDVOSB applications in its first year, so there is real application volume.",
+     "source_url": "https://www.sba.gov/article/2024/01/09/sba-marks-one-year-anniversary-veteran-small-business-certification-program"
+    },
+    {
+     "what": "13 CFR 128.302 lets SBA decline applications with inconsistent information. Denials can be appealed to OHA.",
+     "source_url": "https://www.law.cornell.edu/cfr/text/13/128.302"
+    },
+    {
+     "what": "Several vendors (FEDCON, Cherry Bekaert, FedBiz Access, iQuasar, USFCR) sell certification help, and SBA requires disclosure of consultant contracts. Paid help is common.",
+     "source_url": "https://www.sba.gov/sites/default/files/2024-04/Preparing-for-certification-VetCertFactSheet-508c_0.pdf"
+    },
+    {
+     "what": "SmallGovCon coverage of OHA cases on control and inconsistency, e.g. the 'show me the management' case.",
+     "source_url": "https://smallgovcon.com/sbaohadecisions/oha-show-me-the-management-or-fail-sdvosb-certification/"
+    },
+    {
+     "what": "SBA says the backlog is cleared and processing takes about 12 days. That makes fast, cheap pre-checks more relevant, but it also suggests fewer people feel pain.",
+     "source_url": "https://www.sba.gov/sba-newsroom/2025/11/11/sba-clears-vetcert-program-backlog-put-veteran-entrepreneurs-first/"
+    }
+   ],
+   "pricing_benchmarks": [
+    "FEDCON $795 per application (vendor-listed).",
+    "The $1,995+ 'industry average' is an uncited FEDCON claim.",
+    "Free readiness assessments from Cherry Bekaert and FedBiz Access mean low-end pricing pressure.",
+    "The SBA application is free, and free APEX/SCORE/IVMF help exists.",
+    "The $37 Payhip checklist is a static-checklist price anchor (not independently fetched)."
+   ],
+   "verified_claims": [
+    "FEDCON lists $795 and claims competitors charge $1,995+.",
+    "13 CFR 128.302 allows declining for inconsistent information and allows an OHA appeal.",
+    "The SBA VetCert portal and 'Preparing for certification' fact sheet exist and are free.",
+    "Cherry Bekaert offers a complimentary fixed-price readiness assessment (quote-based otherwise).",
+    "More than 10,400 approvals in the first year, per SBA."
+   ],
+   "unsupported_claims": [
+    "The $795-$2,000 consultant range: only the $795 is seen, and $1,995 is uncited marketing.",
+    "Market size and denial rate: no public figure found. The plan itself admits this.",
+    "The 'no cheap flat-fee review-only competitor' claim: not disproven, but my search was limited. Free pre-reviews from FedBiz Access and Cherry Bekaert undercut the pricing gap.",
+    "Revenue of $24,000 in month 12: the volume ramp is an assumption with no demand data. At the plan's own mix, 25-30 reports a month is about $4,000 a month, which is aggressive for a niche this size.",
+    "The $37 Payhip listing, the Fiverr gigs, and the Medium $100K claim were not verified.",
+    "The 2025 OHA 'different presidents' details were not fetched. The SmallGovCon URL exists in results only by title."
+   ],
+   "summary": "Applicants exist (10,000+ approvals in the first year) and the SBA does decline for inconsistent or undocumented control, so the problem is real. Paid help is also normal. I found no published denial rate or market size, though, and SBA now reports roughly 12-day processing, which may weaken the urgency. Free competition is strong: the SBA, APEX, SCORE, IVMF, and free readiness reviews from consultants. Winning is plausible as a cheap, fast pre-check, but willingness to pay at $149 is unproven. The $24K year-one revenue is optimistic, and the unauthorized-practice-of-law and data-security risks add cost. Run the pre-sale test before building."
+  }
+ },
+ "venture": {
+  "name": "VetCert PreCheck",
+  "one_liner": "A flat-fee, AI-run consistency review that cross-checks a veteran-owned business's SBA VetCert application documents for conflicts and missing control evidence before the owner submits.",
+  "category": "Compliance document pre-check (productized, flat-fee, B2B micro-SaaS/service)",
+  "customer": "Veteran-owned (VOSB) and service-disabled-veteran-owned (SDVOSB) small business owners who prepare their own VetCert packet, recertify, or reapply after a denial. They pay because a decline delays access to federal set-aside revenue, and the documents are hard for a non-lawyer to audit themselves. Consultants at roughly $795-$2,000 are out of reach for many of them, and free SBA materials are generic.",
+  "offering": "Upload a packet (operating agreement or bylaws, minutes, tax returns, SAM profile, ownership and officer documents, resumes, VA/DD-214 evidence, and similar). Within 24 hours the customer receives a PDF and web report with: (1) a flagged-discrepancy list (names, titles, ownership percentages, dates, signatory authority that disagree across documents, each with page citations); (2) a missing-document list mapped to 13 CFR 128.303 and SBA's 'Preparing for certification' checklist; (3) a control-evidence gap table mapped to the control tests in 13 CFR 128.203/128.204, noting where control is only asserted and not documented; (4) neutral wording-fix suggestions the owner can take to their own attorney or advisor. It is a consistency checklist, not legal advice, an eligibility determination or a prediction of SBA's decision. The owner submits the application themselves.",
+  "revenue_model": "Flat fees per packet: Standard Pre-Check $149 (first review plus one free re-check of the corrected documents within 30 days); Reapplication Review $249 (cross-checks the prior denial letter against the new packet and drafts a change-log structure for the owner's explanation under 13 CFR 128.302); Recertification Watch $39 per year (reminder ahead of the three-year recertification plus a discounted $99 re-check, and an alert when the tool's rules change). Optional $60 add-on: human-reviewed report by a contracted veteran-experienced govcon specialist, who does not give legal advice. Money-back if the report is not delivered within 48 hours. No income or approval is promised.",
+  "startup_cost_usd": 1500,
+  "monthly_cost_usd": 450,
+  "month_12_revenue_usd": 24000,
+  "autonomy_pct": 80,
+  "human_checkpoints": [
+   "Legal review (a government-contracts attorney) of the disclaimers, terms of service, and the report template wording before launch, because the product sits next to legal advice and unauthorized practice of law rules differ by state.",
+   "Business formation, bank account, payment processor and tax setup. These require a verified human identity and signature.",
+   "A human validates the rule-mapping (13 CFR 128.203/128.204/128.303, SBA checklist) against current regulations and SBA guidance at launch and quarterly, and builds a gold-standard test set of at least 30 sample packets (synthetic or consented, anonymised) to measure accuracy.",
+   "Spot-check review of a sample (initially 100%, then about 10-20%) of reports before delivery, and mandatory review of any report where the model's confidence is low or the documents are scanned or illegible.",
+   "Handling refunds, disputes, and any customer message that asks for legal opinions, eligibility determinations or filing help, which must be declined and referred to counsel or an APEX Accelerator.",
+   "Privacy and security decisions: customer documents contain tax returns and personal data (and possibly disability-related records). A human must approve the retention policy, the vendor DPAs, breach response, and choose to refuse or redact VA medical details.",
+   "Genuine relationship outreach: a human accepts invitations to speak, joins community groups under the real founder identity, and answers questions in forums honestly disclosing the affiliation.",
+   "Validating the market size from SBA or SAM.gov data before spending beyond the startup budget."
+  ],
+  "evidence": [
+   {
+    "claim": "A 2025 OHA decision upheld a recertification denial because meeting minutes named different presidents; SBA declines applications with inconsistent information.",
+    "url": "https://smallgovcon.com/sbaohadecisions/oha-show-me-the-management-or-fail-sdvosb-certification/"
+   },
+   {
+    "claim": "SBA warns that veteran control should be spelled out in business documents and minutes, and a narrative description is not enough.",
+    "url": "https://smallgovcon.com/service-disabled-veteran-owned-small-businesses/sbas-sdvosb-warning-spell-out-veteran-control-in-business-documents-and-minutes/"
+   },
+   {
+    "claim": "13 CFR 128.303 lists the documents an applicant must submit, including a consultant contract when a third party prepares the application, so paid preparers are a normal part of the process.",
+    "url": "https://www.law.cornell.edu/cfr/text/13/128.303"
+   },
+   {
+    "claim": "SBA publishes a 'Preparing for certification' fact sheet with a document checklist; it is generic and does not review an applicant's own documents.",
+    "url": "https://www.sba.gov/sites/default/files/2024-04/Preparing-for-certification-VetCertFactSheet-508c_0.pdf"
+   },
+   {
+    "claim": "FEDCON advertises VetCert application handling at $795 and claims competitors charge $1,995 or more (vendor marketing, unverified).",
+    "url": "https://fedcon.com/landing/vosb"
+   },
+   {
+    "claim": "Cherry Bekaert sells VOSB/SDVOSB readiness assessments, confirming a paid advisory layer exists, aimed at larger firms with quote-based pricing.",
+    "url": "https://www.cbh.com/industries/government-contracts-consulting-services/agencies/veteran-owned-business-certification-advisory-services/"
+   },
+   {
+    "claim": "Reapplication after a denial requires a full explanation of the denial and the changes made, creating a repeat-use case.",
+    "url": "https://www.law.cornell.edu/cfr/text/13/128.302"
+   },
+   {
+    "claim": "A $37 static SDVOSB/VOSB document checklist exists on Payhip, showing low-priced products exist but offer a checklist rather than a review of the customer's own documents.",
+    "url": "https://payhip.com/b/gOcuh"
+   },
+   {
+    "claim": "Government-contracts law firms publish guidance on SDVOSB denials and next steps, representing the high-end legal option.",
+    "url": "https://www.whitcomblawpc.com/articles/sdvosb-certification-denied-steps-for-veterans"
+   },
+   {
+    "claim": "Syracuse IVMF publishes free guidance on getting VOSB/SDVOSB certified, a free but generic alternative and a potential referral partner.",
+    "url": "https://ivmf.syracuse.edu/2025/04/02/how-to-get-your-business-vosb-or-sdvosb-certified/"
+   },
+   {
+    "claim": "The SBA VetCert portal is the free official channel where certification is applied for.",
+    "url": "https://veterans.certify.sba.gov/"
+   }
+  ],
+  "opportunity": {
+   "niche": "VetCert (VOSB/SDVOSB) document-consistency pre-check and control-evidence packet review",
+   "customer": "Veteran-owned and service-disabled-veteran-owned small businesses that are applying for, recertifying for, or reapplying after a denial of SBA VetCert certification. The owner is usually a non-lawyer who prepares the packet alone or pays a consultant.",
+   "problem": "SBA VetCert decides on the documents in the packet. Inconsistent records or thin proof of veteran control lead to a decline. A 2025 OHA case upheld a recertification denial because minutes named different presidents. A separate OHA case failed an applicant who could not produce signed documents showing the veteran controls day-to-day operations. SBA's own guidance says a narrative is not enough. A denied applicant who reapplies must explain the denial in full. Federal set-aside revenue depends on certification, so a failed packet costs real money. Owners mostly can't see these inconsistencies in their own bylaws, operating agreement, minutes, tax returns and SAM profile.",
+   "evidence": [
+    {
+     "what": "OHA 2025 recertification denial. Meeting minutes named different Presidents, and SBA declines applications with inconsistent information. (SmallGovCon)",
+     "url": "https://smallgovcon.com/sbaohadecisions/oha-show-me-the-management-or-fail-sdvosb-certification/"
+    },
+    {
+     "what": "SBA warning: spell out veteran control in business documents and minutes. Describing control in a narrative isn't enough.",
+     "url": "https://smallgovcon.com/service-disabled-veteran-owned-small-businesses/sbas-sdvosb-warning-spell-out-veteran-control-in-business-documents-and-minutes/"
+    },
+    {
+     "what": "13 CFR 128.303 lists what an applicant must submit. SBA's fact sheet requires a copy of the consultant contract when a third party prepares the application, which shows that paid preparers are a normal part of the process.",
+     "url": "https://www.law.cornell.edu/cfr/text/13/128.303"
+    },
+    {
+     "what": "SBA's 'Preparing for certification' fact sheet, with a checklist of documents.",
+     "url": "https://www.sba.gov/sites/default/files/2024-04/Preparing-for-certification-VetCertFactSheet-508c_0.pdf"
+    },
+    {
+     "what": "FEDCON advertises VetCert application handling at $795 and claims competitors charge $1,995 or more. This is vendor marketing and unverified.",
+     "url": "https://fedcon.com/landing/vosb"
+    },
+    {
+     "what": "A Medium post by an SDVOSB consultant claims compliance failures cost firms $100K or more a year. It is marketing, so I discount it.",
+     "url": "https://medium.com/@sdvosb-consultant/the-compliance-trap-how-sdvosb-firms-lose-100k-annually-to-federal-regulations-and-what-to-do-fac59eab197e"
+    },
+    {
+     "what": "Cherry Bekaert sells VOSB/SDVOSB readiness assessments, with a complimentary fixed-price assessment. This confirms a paid advisory layer exists.",
+     "url": "https://www.cbh.com/industries/government-contracting-consulting-services/agencies/veteran-owned-business-certification-advisory-services/"
+    },
+    {
+     "what": "Re-application after a denial requires a full explanation of the denial and the changes made. This gives a repeat-use case.",
+     "url": "https://www.law.cornell.edu/cfr/text/13/128.302"
+    }
+   ],
+   "competitors_found": [
+    {
+     "name": "FEDCON VOSB/SDVOSB certification services",
+     "url": "https://fedcon.com/landing/vosb",
+     "gap": "Full-service application handling at a claimed $795. It is a high-touch consultant, priced well above a cheap pre-check, and it does not offer a document-by-document consistency review as a standalone product."
+    },
+    {
+     "name": "Cherry Bekaert (veteran certification advisory)",
+     "url": "https://www.cbh.com/industries/government-contracting-consulting-services/agencies/veteran-owned-business-certification-advisory-services/",
+     "gap": "Aimed at larger firms with quote-based pricing. Tiny owners are unlikely to buy it."
+    },
+    {
+     "name": "USFCR blog and services",
+     "url": "https://blogs.usfcr.com/why-veteran-owned-in-sam-isnt-enough-without-sba-vetcert",
+     "gap": "Content marketing that leads to a paid registration service. It is not a pre-check product."
+    },
+    {
+     "name": "SBA VetCert portal, checklists and vetcert@sba.gov, plus APEX Accelerators and monthly webinars",
+     "url": "https://veterans.certify.sba.gov/",
+     "gap": "Free, but generic. It doesn't review your own documents for conflicts, and SBA can't pre-approve a packet."
+    },
+    {
+     "name": "SEO guides (smallbizhandbook, grantcompass, supplierdiversity.com, amerifusiongovcon)",
+     "url": "https://smallbizhandbook.com/government-contracts/sdvosb",
+     "gap": "Information only, with no document review."
+    },
+    {
+     "name": "Fiverr SAM.gov registration gigs (adjacent lead, for comparison)",
+     "url": "https://fiverr.com/susan_grant2/register-and-renew-your-sam-gov-registration-professionally",
+     "gap": "Show that cheap freelancer help exists for SAM. No VetCert-specific gig turned up in my searches, but I did not fetch Fiverr listings, so this is unverified."
+    }
+   ],
+   "why_untapped": "It is a one-time, rejection-prone gate, which is the pattern the team found scores best. The service layer is split. At one end are free generic SBA materials. At the other are quote-based or roughly $795-$2,000 full-service consultants. I found no cheap, flat-fee, review-only product ($99-$250) aimed at the small owner who prepares the packet alone. The rules are stable: 13 CFR 128 has been in force since 2023. Enforcement runs through documents, so an agent can check them. It bends the rule that a decent product must not already serve the customer: consultants do serve the segment, but at 3-8 times the price. It also leans on a legal-adjacent area. The product must be positioned as a consistency checklist with a human-submitted application, not as legal advice or an eligibility determination.",
+   "payment_signal": "A consultant (FEDCON) advertises $795 per application and says competitors charge $1,995 or more, which is unverified marketing. Cherry Bekaert sells paid readiness assessments. SBA requires disclosure of consultant contracts, so paid preparers are routine. A cheap pre-check at about $99-$249 per packet, plus a recertification reminder and re-check every three years, is a plausible price against set-aside contract revenue.",
+   "how_to_reach": "Search keywords such as 'SDVOSB application denied', 'VetCert recertification' and 'SDVOSB control documents'. Communities: r/SDVOSB and r/govcon on Reddit, GovCon LinkedIn groups, veteran-owner Facebook groups, and the SmallGovCon and APEX Accelerator newsletters. Other channels are Syracuse IVMF programs, VA OSDBU events and the SBA VetCert monthly webinars. Market size is unverified. I did not confirm a count of VOSB/SDVOSB certified firms or yearly applications, and I need an SBA or SAM.gov figure before committing.",
+   "how_agents_run_it": "The customer uploads a PDF packet (operating agreement or bylaws, minutes, tax returns, DD-214/VA letter, SAM profile, resumes, and similar). The agent extracts names, titles, ownership percentages, dates and signatory authority. It cross-checks them against the 13 CFR 128.203/128.204 control tests and the 128.303 document list. It returns a flagged-discrepancy report, a missing-document list, and suggested wording fixes for the customer to take to their own counsel or advisor. Each report is a flat fee. A three-year recertification reminder and re-check is an upsell, and a denied-applicant reapplication review is a higher tier. The agent does not file for the customer or give legal opinions. A human or the customer signs and submits."
+  },
+  "gap_check": {
+   "dims": {
+    "openness": 7.0,
+    "demand": 6.0,
+    "willingness_to_pay": 5.0,
+    "reachability": 6.0
+   },
+   "competitors": [
+    {
+     "name": "FEDCON VOSB/SDVOSB certification services",
+     "url": "https://fedcon.com/landing/vosb",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Cherry Bekaert veteran certification advisory",
+     "url": "https://www.cbh.com/industries/government-contracting-consulting-services/agencies/veteran-owned-business-certification-advisory-services/",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "SDVOSB/VOSB Document Checklist ($37, Payhip)",
+     "url": "https://payhip.com/b/gOcuh",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "SBA VetCert portal, 'Preparing for certification' fact sheet, checklists, vetcert@sba.gov",
+     "url": "https://veterans.certify.sba.gov/",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Government contracts law firms (e.g., Whitcomb Law, SmallGovCon/Koprince attorneys) advising on denials and packets",
+     "url": "https://www.whitcomblawpc.com/articles/sdvosb-certification-denied-steps-for-veterans",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "APEX Accelerators / Syracuse IVMF / SCORE free counseling",
+     "url": "https://ivmf.syracuse.edu/2025/04/02/how-to-get-your-business-vosb-or-sdvosb-certified/",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "USFCR registration/certification services and blog",
+     "url": "https://blogs.usfcr.com/why-veteran-owned-in-sam-isnt-enough-without-sba-vetcert",
+     "how_well_it_serves": "poorly"
+    },
+    {
+     "name": "NaVOBA private VBE/SDVBE certification (different credential, not VetCert)",
+     "url": "https://navoba.org/Certification",
+     "how_well_it_serves": "poorly"
+    }
+   ]
+  }
+ }
+}

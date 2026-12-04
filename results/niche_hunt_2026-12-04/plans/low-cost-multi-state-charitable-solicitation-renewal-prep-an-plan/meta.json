@@ -1,0 +1,391 @@
+{
+ "slug": "low-cost-multi-state-charitable-solicitation-renewal-prep-an-plan",
+ "agent_id": 6,
+ "round": 2,
+ "score": 5.53,
+ "breakdown": {
+  "score": 5.53,
+  "raw_score": 5.53,
+  "compliant": true,
+  "similarity": 0.0,
+  "flags": [
+   "[fake reviews] ...se, with sources and last-verified dates). - **Design partners:** recruit 8-10 nonprofits in exchange for discounted first-year pricing and honest feedback. No fake reviews: testimonials are published only if real and with permissio...",
+   "[multiple accounts] ...s under their own name in communities that allow it, and handles partner calls. ## 6. Customer acquisition All channels are organic and disclosed. No spam, no multiple accounts, no astroturfing. 1. **SEO (primary):** pages like 'charita...",
+   "[astroturf] ...in communities that allow it, and handles partner calls. ## 6. Customer acquisition All channels are organic and disclosed. No spam, no multiple accounts, no astroturfing. 1. **SEO (primary):** pages like 'charitable solicitati..."
+  ],
+  "novelty_penalty": 0.0,
+  "kind": [
+   "saas tool",
+   "nonprofits"
+  ],
+  "same_kind_before": 0,
+  "kind_penalty": 0.0,
+  "issues": [
+   "viability: Price wedge overstated: renewal-only benchmarks are about $125-200 per state, and the $500 figure is a bundle including registered agent",
+   "viability: No first-person evidence of demand; Reddit pain quotes unverified",
+   "viability: Free alternatives exist (free trackers, one provider offering free help for fewer than 5 states) and cap the value of reminders",
+   "viability: Crowded market with incumbents that have software dashboards",
+   "viability: Heavy accuracy and rules-verification burden across 40+ states for a tiny team; a wrong fee or date harms customers",
+   "viability: Unauthorized-practice-of-law exposure with form pre-filling, though mitigated by attorney review and disclaimers",
+   "autonomy: Claimed 72% autonomy is somewhat optimistic: rules verification by a human, attorney review, packet sampling, change-diff approval and escalations keep a lot of recurring work with humans, and the plan itself says 70-75% while its own caveats imply closer to 55-65%.",
+   "autonomy: Price wedge is overstated: the $175-500 per state figure mixes in the $500 Labyrinth bundle, which includes registered agent services. Renewal-only benchmarks are about $125-200 per state, and one provider offers free help for fewer than 5 states.",
+   "autonomy: Revenue and customer figures (45 paying orgs, break-even at 8-10 customers) are unsupported assumptions, and no first-person demand evidence was found. Reddit pain quotes are unverified.",
+   "autonomy: Per-state accuracy risk is heavy for a tiny operation: wrong fees or dates could harm customers, and the plan relies on part-time paid human verification of 40+ jurisdictions plus ongoing quarterly checks, while the startup budget of $2,500 and monthly $450 look thin for this.",
+   "autonomy: Unauthorized-practice-of-law risk is real. The plan mitigates it with attorney review, disclaimers and customer-signed filing, but the pre-filled form drafts sit close to the line.",
+   "autonomy: Several evidence items rest on search snippets (CSC, Cogency, Washington fee), and the Wolters Kluwer date conflict was not resolved.",
+   "execution: Compliance flags are false positives: the plan only rules out fake reviews, multiple accounts and astroturfing, and requires disclosure of affiliation.",
+   "execution: Price wedge is overstated: the plan cites $175-500 per state at incumbents, but renewal-only benchmarks are about $125-200, and the $500 figure is a bundle that includes registered agent service. Free help exists for fewer than 5 states.",
+   "execution: Pricing math is inconsistent: the plan says about $50-100 per state per year, but Plus ($990 for 25 states) is about $40 per state and Multi-Everywhere ($1,490 for 42) is about $35, so the real wedge and margins differ from the text.",
+   "execution: Revenue numbers are internally consistent (45 orgs x $65 = about $2,900 MRR) but rest on pure assumptions with no market support. Break-even at 8-10 customers does not clearly fit $450/month costs plus startup costs, since $65 x 8 is about $520 before Stripe fees.",
+   "execution: Startup cost of $2,500 is thin against listed items: attorney $800-1,000, rules verification $1,000-1,500, LLC, domain, E&O and security review. Month-1 insurance is also pushed 'on top' of the budget. Verification of 41 states plus quarterly re-checks, 10% packet sampling and legal review are likely understated in cost and time.",
+   "execution: Autonomy of 72% sits uneasily with the heavy human checkpoints: verification, legal review, sampling, partnerships, escalations and security sign-off."
+  ],
+  "judges": {
+   "viability": {
+    "score": 4.5,
+    "criteria": {
+     "customer_need": 5.4,
+     "competitive_edge": 4.1,
+     "numbers_realism": 4.6,
+     "income_potential": 3.9
+    },
+    "compliant": true,
+    "issues": [
+     "Price wedge overstated: renewal-only benchmarks are about $125-200 per state, and the $500 figure is a bundle including registered agent",
+     "No first-person evidence of demand; Reddit pain quotes unverified",
+     "Free alternatives exist (free trackers, one provider offering free help for fewer than 5 states) and cap the value of reminders",
+     "Crowded market with incumbents that have software dashboards",
+     "Heavy accuracy and rules-verification burden across 40+ states for a tiny team; a wrong fee or date harms customers",
+     "Unauthorized-practice-of-law exposure with form pre-filling, though mitigated by attorney review and disclaimers",
+     "Month-12 target of 45 paying orgs is an unsupported assumption, and the $2,900 monthly cost basis ignores the founder's verification workload",
+     "Monthly cost of $450 plus recurring human verification may be understated",
+     "Seasonality and churn risk, and a narrow buyer pool of orgs in 10 or more states",
+     "Scan flags (fake reviews, multiple accounts, astroturfing) appear only as exclusions, so they are not violations"
+    ]
+   },
+   "autonomy": {
+    "score": 6.67,
+    "criteria": {
+     "agent_share": 5.6,
+     "checkpoint_honesty": 7.6,
+     "tool_feasibility": 6.8
+    },
+    "compliant": true,
+    "issues": [
+     "Claimed 72% autonomy is somewhat optimistic: rules verification by a human, attorney review, packet sampling, change-diff approval and escalations keep a lot of recurring work with humans, and the plan itself says 70-75% while its own caveats imply closer to 55-65%.",
+     "Price wedge is overstated: the $175-500 per state figure mixes in the $500 Labyrinth bundle, which includes registered agent services. Renewal-only benchmarks are about $125-200 per state, and one provider offers free help for fewer than 5 states.",
+     "Revenue and customer figures (45 paying orgs, break-even at 8-10 customers) are unsupported assumptions, and no first-person demand evidence was found. Reddit pain quotes are unverified.",
+     "Per-state accuracy risk is heavy for a tiny operation: wrong fees or dates could harm customers, and the plan relies on part-time paid human verification of 40+ jurisdictions plus ongoing quarterly checks, while the startup budget of $2,500 and monthly $450 look thin for this.",
+     "Unauthorized-practice-of-law risk is real. The plan mitigates it with attorney review, disclaimers and customer-signed filing, but the pre-filled form drafts sit close to the line.",
+     "Several evidence items rest on search snippets (CSC, Cogency, Washington fee), and the Wolters Kluwer date conflict was not resolved.",
+     "Technical build is feasible (Next.js, Stripe, Postmark, LLM extraction, PDF fill). However, state PDF forms vary widely, many are non-fillable or portal-only, and change monitoring across about 41 state sites is brittle.",
+     "Compliance scan flags (fake reviews, multiple accounts, astroturfing) appear only as prohibitions in the plan, so they are not violations. Outreach is low-volume, CAN-SPAM compliant and uses public 990 data. The plan makes no income promises and no legal-advice claims."
+    ]
+   },
+   "execution": {
+    "score": 6.43,
+    "criteria": {
+     "completeness": 7.6,
+     "specificity": 6.8,
+     "consistency": 4.9
+    },
+    "compliant": true,
+    "issues": [
+     "Compliance flags are false positives: the plan only rules out fake reviews, multiple accounts and astroturfing, and requires disclosure of affiliation.",
+     "Price wedge is overstated: the plan cites $175-500 per state at incumbents, but renewal-only benchmarks are about $125-200, and the $500 figure is a bundle that includes registered agent service. Free help exists for fewer than 5 states.",
+     "Pricing math is inconsistent: the plan says about $50-100 per state per year, but Plus ($990 for 25 states) is about $40 per state and Multi-Everywhere ($1,490 for 42) is about $35, so the real wedge and margins differ from the text.",
+     "Revenue numbers are internally consistent (45 orgs x $65 = about $2,900 MRR) but rest on pure assumptions with no market support. Break-even at 8-10 customers does not clearly fit $450/month costs plus startup costs, since $65 x 8 is about $520 before Stripe fees.",
+     "Startup cost of $2,500 is thin against listed items: attorney $800-1,000, rules verification $1,000-1,500, LLC, domain, E&O and security review. Month-1 insurance is also pushed 'on top' of the budget. Verification of 41 states plus quarterly re-checks, 10% packet sampling and legal review are likely understated in cost and time.",
+     "Autonomy of 72% sits uneasily with the heavy human checkpoints: verification, legal review, sampling, partnerships, escalations and security sign-off.",
+     "Sequencing is ambiguous. Week 1 calls for Stripe, bank account and insurance setup before go/no-go on day 7, and for 3-5 interviews on day 5 against a 30-interview validation goal by week 8. The go/no-go threshold of 5 prospects 'would pay' is weak evidence, since stated intent is not payment.",
+     "No first-person demand evidence: Reddit pain quotes were not verified, and the evidence is vendor-sourced. The plan admits this but still commits to an 8-week build.",
+     "Several facts are unverified: Washington $40/$50 fees, CSC prices from snippets, the 2022 Cogency $4,950. 'Up to 41 states' versus about 40 in sources is a minor discrepancy.",
+     "Heavy accuracy and unauthorized-practice-of-law risk for a tiny operation. The mitigation (human verification, disclaimers) is reasonable but costly, and the customer-facing guarantee of rule accuracy is untested.",
+     "Strengths: comprehensive structure across product, build, launch, acquisition, operations, risks, metrics and a day-by-day first week. Concrete features (reminder cadence 60/30/14/3 days, packet generation 45 days ahead, sampling rates) and explicit scope limits (renewals only, no filing on the customer's behalf)."
+    ]
+   }
+  },
+  "research": {
+   "competitors": [
+    {
+     "name": "Labyrinth Inc.",
+     "url": "https://labyrinthinc.com/?p=29535",
+     "price": "Nonprofit Essentials is listed as $900 and $500/yr per state, for 1-3 states, including registered agent and annual report. A separate TechSoup page shows $350/yr per state. The pages are ambiguous about what the $900 covers.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Harbor Compliance",
+     "url": "https://www.harborcompliance.com/charitable-solicitation-license.php",
+     "price": "No public price found; quote-based. It sells software plus filing services.",
+     "overlap": "high"
+    },
+    {
+     "name": "CSC Global charitable services",
+     "url": "https://www.cscglobal.com/service/corporate-filings/charitable-services",
+     "price": "About $185-240 per state, from a search snippet only. Not re-verified.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Wolters Kluwer / VCorp",
+     "url": "https://www.wolterskluwer.com/en/solutions/vcorp-services/charitable-solicitation-registrations",
+     "price": "No public price found.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Cogency Global",
+     "url": "https://www.cogencyglobal.com/charitable-solicitation-registration-b",
+     "price": "About $175-200 per state and $4,950 for all states, per the 2022 Pro Bono Partnership of Atlanta (PBPATL) comparison snippet.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Bloomerang-linked flat-rate compliance providers (per Bloomerang webinar material)",
+     "url": "https://fr.slideshare.net/bloomerang/charitable-solicitation-what-does-it-take-to-be-compliant",
+     "price": "Flat per-state pricing with tracking software and a compliance specialist; no figures given.",
+     "overlap": "partial"
+    },
+    {
+     "name": "PBPATL comparison sheet (lists cheaper providers)",
+     "url": "https://pbpatl.org/wp-content/uploads/2022/08/Comparison-of-Charitable-Solicitation-Compliance-Companies-Aug-2022.pdf",
+     "price": "Around $200 per state for initial registration and around $175 per state per year for renewals. One provider drops to $125 per state in multistate packages. One provider gives free help for fewer than 5 states. State fees are excluded.",
+     "overlap": "partial"
+    },
+    {
+     "name": "Free renewal trackers (MangoApps template)",
+     "url": "https://www.mangoapps.com/templates/tasks/state-charitable-solicitation-registration-renewal-tracker",
+     "price": "Free",
+     "overlap": "low"
+    },
+    {
+     "name": "Nolo DIY guide",
+     "url": "https://store.nolo.com/products/nonprofit-fundraising-registration.html",
+     "price": "Not checked.",
+     "overlap": "low"
+    }
+   ],
+   "demand_signals": [
+    {
+     "what": "Vendor and law-firm sources say multistate registration can cost thousands per year. They also say up to about 40 states require filings, renewals are annual, and late renewals can trigger penalties. All of these are vendor or advisor sources, not first-person complaints.",
+     "source_url": "https://www.wolterskluwer.com/en/expert-insights/charitable-solicitation-registration"
+    },
+    {
+     "what": "A pro bono legal center publishes a comparison of vendors, so nonprofits do shop for this service. Its 2020 and 2022 editions are the evidence.",
+     "source_url": "https://pbpatl.org/wp-content/uploads/2022/08/Comparison-of-Charitable-Solicitation-Compliance-Companies-Aug-2022.pdf"
+    },
+    {
+     "what": "Cogency and others advise limiting solicitation by state, or geo-blocking, to cut registration cost. This suggests cost-driven under-registration.",
+     "source_url": "https://www.cogencyglobal.com/blog/strategies-to-limit-state-charitable-solicitation-registrations"
+    },
+    {
+     "what": "Labyrinth runs a TechSoup discount (about 30% off), which suggests price sensitivity among small nonprofits.",
+     "source_url": "https://labyrinthinc.com/?p=31734"
+    },
+    {
+     "what": "Law and accounting firms warn that failing to register brings attorney general trouble.",
+     "source_url": "https://www.armanino.com/articles/trouble-with-attorneys-general-failing-to-register-nonprofit/"
+    }
+   ],
+   "pricing_benchmarks": [
+    "Labyrinth: $500/yr per state bundled, $350 via TechSoup. This includes registered agent and other services.",
+    "PBPATL 2022 comparison: about $175 per state per year for renewals, about $200 for initial registration. A multistate rate of about $125 per state appears at one provider. Free help for fewer than 5 states at one provider.",
+    "Cogency: about $175-200 per state, $4,950 for all states, from snippets.",
+    "CSC: about $185-240 per state, from snippets.",
+    "The 2022 prices are dated, and state fees are excluded from vendor prices.",
+    "RenewalDesk's proposed price is about $50-100 per state-year. Note that the Plus plan at $990/yr for 25 states is about $40 per state, and Multi-Everywhere at $1,490 for 42 states is about $35 per state."
+   ],
+   "verified_claims": [
+    "Labyrinth Nonprofit Essentials lists $900 and $500/yr per state for 1-3 states, though the $900 meaning is unclear and the page also shows a $350 TechSoup rate.",
+    "The PBPATL comparison exists (2020 and 2022 editions) and the snippet shows about $175-200 per state, one provider with free help for fewer than 5 states, and a $125 multistate rate.",
+    "Multi-state compliance is described by several vendors as costing thousands per year. Renewals are generally annual, often tied to fiscal year end, and late renewals can carry penalties.",
+    "Harbor Compliance has no public price and sells software plus services.",
+    "Up to about 40 states require registration (per Cogency and Wolters Kluwer; the plan says 41). Nine states are listed as exempt for most nonprofits."
+   ],
+   "unsupported_claims": [
+    "Reddit pain quotes were not found or verified. No first-person complaints turned up in my search.",
+    "The claim that incumbents charge $175-500 per state therefore justifies RenewalDesk's price. The $500 is a bundle including registered agent, while the renewal-only benchmark is about $125-200. The wedge versus incumbents is smaller than the plan states, and one provider offers free help for fewer than 5 states.",
+    "The CSC $240 and $185 figures were not re-verified; they come from snippets only.",
+    "The Cogency $4,950 all-states figure comes from a 2022 snippet and is likely outdated.",
+    "The claim that no cheaper AI-assisted renewal prep service exists was not exhaustively checked, and I did not search gig marketplaces.",
+    "The Washington $40 renewal and $50 late fee was not re-fetched. It could not be verified from my searches.",
+    "The 45 paying orgs by month 12 and the 8-10 customer break-even are pure assumptions with no market support. $2,900 MRR at 45 orgs also does not match the tier prices ($65 average per month would be about $2,925, which is consistent but unproven).",
+    "The Nolo guide and the MangoApps tracker were not fetched in this pass.",
+    "The dates on the Wolters Kluwer pages (Sept 2026) conflict with the plan's description, and I did not resolve that."
+   ],
+   "summary": "The problem is real and documented by vendors and law firms. Multistate renewals cost thousands, and small nonprofits skip states or geo-block donors. I found no first-person evidence, such as forum posts or job posts, that small orgs would pay for self-serve renewal prep. The price wedge is overstated: renewal-only pricing is about $125-200 per state, and the $500 figure is a bundle with registered agent. Free help exists at one provider for fewer than 5 states. Incumbents also have software dashboards, so the market is crowded. RenewalDesk can plausibly win a narrow segment of orgs in 10 or more states who want DIY, but the plan's legal-risk, rules-verification and accuracy burdens are heavy for a tiny business, and demand must be validated through interviews before building."
+  }
+ },
+ "venture": {
+  "name": "RenewalDesk",
+  "one_liner": "A flat-price subscription that turns a small nonprofit's Form 990 into a multi-state charitable solicitation renewal calendar and pre-filled renewal packets that the nonprofit reviews, signs and files itself.",
+  "category": "Vertical compliance-prep SaaS with AI-assisted document preparation (B2B, nonprofit niche)",
+  "customer": "US 501(c)(3)s with roughly $50k-$2M revenue that take online donations and are registered (or need to be) in about 5-41 states. The buyer is usually a part-time executive director or bookkeeper. They pay because incumbents charge $175-500 per state per year and free spreadsheets do not prepare the forms.",
+  "offering": "(1) A per-state renewal calendar built from the org's registered-state list and fiscal year end, with email reminders. (2) For each renewal, a packet with a pre-filled form draft, a checklist of attachments (Form 990, financials, fee amount, signatory), the portal link, and a plain-language summary of what the state's published instructions ask for. (3) A fee and filing tracker and a document vault. (4) Change alerts when a state's published form or fee changes. The customer reviews, signs, pays and files. RenewalDesk is not a registered agent, does not file on the customer's behalf and gives no legal opinions.",
+  "revenue_model": "Annual or monthly subscription with public pricing. Free: calendar and reminders for up to 3 states (lead generation, which also competes directly with free templates). Essentials: $49/month or $490/year for up to 10 states, with calendar plus pre-filled renewal packets. Plus: $99/month or $990/year for up to 25 states, with added priority email support and an annual compliance-readiness check. Multi-Everywhere: $149/month or $1,490/year for up to 42 jurisdictions. Optional one-off 'single renewal packet' at $79. These work out to about $50-100 per state per year, versus $175-500 at incumbents. Pricing is a hypothesis to test, not a proven fact.",
+  "startup_cost_usd": 2500,
+  "monthly_cost_usd": 450,
+  "month_12_revenue_usd": 2900,
+  "autonomy_pct": 72,
+  "human_checkpoints": [
+   "Attorney review of terms of service, disclaimers and the 'document preparation, not legal advice' positioning before launch, and again annually. This is needed to manage unauthorized-practice-of-law risk, and only a licensed professional can judge it.",
+   "Initial verification of each state's requirements (forms, fees, due dates, exemptions) by a qualified human, such as a compliance paralegal or nonprofit accountant, then a quarterly spot-check of the highest-volume states. Agents extract and monitor state sources, but errors here harm customers.",
+   "The customer's own review, signature and filing or payment on state portals. Agents must not sign, pay or submit for customers, and some states require an authorized officer.",
+   "Founder decisions on pricing changes, refunds and disputes, and the handling of any customer who received a state notice, penalty or legal threat. These get routed to the customer's own counsel.",
+   "Company formation, bank account, Stripe identity verification, tax filings and business insurance (E&O). These involve legal identity and signatures.",
+   "Relationship-based partnership outreach (state nonprofit associations, donation platforms) after agents draft the first contact. Partners expect a named human.",
+   "Security and privacy review of how customer documents are stored. This covers access controls, a vendor DPA and breach procedure, and is signed off by a human."
+  ],
+  "evidence": [
+   {
+    "claim": "Nonprofits registered in many states can have renewals due every month, and lapses carry penalties.",
+    "url": "https://www.harborcompliance.com/blog/six-things-to-do-once-your-nonprofit-has-registered-for-fundraising/"
+   },
+   {
+    "claim": "Guides say most online fundraisers need registration in up to 41 states, with renewals generally needing the latest Form 990.",
+    "url": "https://www.wolterskluwer.com/en/expert-insights/charitable-solicitation-registration"
+   },
+   {
+    "claim": "Labyrinth Nonprofit Essentials is priced at $900 plus $500 per state per year for 1-3 states (page date unknown).",
+    "url": "https://labyrinthinc.com/?p=29535"
+   },
+   {
+    "claim": "A pro bono center publishes a comparison of charitable solicitation compliance companies, showing nonprofits shop for this service; per-state prices of about $175-200 and cheaper or free options appear in snippets.",
+    "url": "https://pbpatl.org/wp-content/uploads/2022/08/Comparison-of-Charitable-Solicitation-Compliance-Companies-Aug-2022.pdf"
+   },
+   {
+    "claim": "CSC lists about $240 per state for registration prep and $185 per state for compliance services (from a search snippet).",
+    "url": "https://incspot.cscglobal.com/public/c7-01d.html"
+   },
+   {
+    "claim": "Washington charts a $40 renewal fee and a $50 late penalty, illustrating the cost of a missed renewal.",
+    "url": "https://archives.secstate.wa.gov/charities/CharitiesFeeSchedule.aspx"
+   },
+   {
+    "claim": "Harbor Compliance is the main full-service incumbent with quote-based pricing.",
+    "url": "https://www.harborcompliance.com/charitable-solicitation-license.php"
+   },
+   {
+    "claim": "Cogency Global offers charitable solicitation registration services aimed at larger organizations.",
+    "url": "https://www.cogencyglobal.com/charitable-solicitation-registration-b"
+   },
+   {
+    "claim": "Free renewal-tracker templates exist, which caps the price of a reminder-only product.",
+    "url": "https://www.mangoapps.com/templates/tasks/state-charitable-solicitation-registration-renewal-tracker"
+   },
+   {
+    "claim": "Nolo sells a DIY digital guide on nonprofit fundraising registration.",
+    "url": "https://store.nolo.com/products/nonprofit-fundraising-registration.html"
+   }
+  ],
+  "opportunity": {
+   "niche": "Low-cost multi-state charitable solicitation renewal prep and calendar for small online-fundraising nonprofits",
+   "customer": "Small US 501(c)(3)s (roughly $50k-$2M revenue) that take online donations and are registered, or should be, in 5-41 states. Typically a part-time executive director or bookkeeper handles it.",
+   "problem": "About 41 states plus DC require charitable solicitation registration, and most require annual renewals. Renewals fall in every month and typically need the latest Form 990, financials and state-specific forms. Penalties and late fees apply, and some states treat unregistered solicitation as a misdemeanor. Vendor pricing of $175-$500 per state per year makes full compliance cost thousands of dollars. Small nonprofits therefore skip states, geo-block donors, or run spreadsheets.",
+   "evidence": [
+    {
+     "what": "Harbor Compliance guide: nonprofits registered in many states can have renewals due every month, with penalties for lapses. This is a vendor source and not a first-person complaint. Not independently verified.",
+     "url": "https://www.harborcompliance.com/blog/six-things-to-do-once-your-nonprofit-has-registered-for-fundraising/"
+    },
+    {
+     "what": "Search summaries of guides say most online fundraisers need registration in up to 41 states, and that registering everywhere costs up to about $3,000. Renewals usually need the latest Form 990. Guides advise geo-blocking donors in unregistered states as a workaround. These are secondary sources.",
+     "url": "https://www.wolterskluwer.com/en/expert-insights/charitable-solicitation-registration"
+    },
+    {
+     "what": "Labyrinth pricing page: Nonprofit Essentials is $900 plus $500 per year per state, for orgs in 1-3 states. The page's date is unknown.",
+     "url": "https://labyrinthinc.com/?p=29535"
+    },
+    {
+     "what": "Pro-bono-center comparison of charitable solicitation compliance companies (2020 and 2022 editions). It exists because nonprofits shop for this service. The PDF text could not be read directly, so figures come from search snippets: Cogency about $175-200 per state, $4,950 for all states, and one provider offering free help for fewer than 5 states.",
+     "url": "https://pbpatl.org/wp-content/uploads/2022/08/Comparison-of-Charitable-Solicitation-Compliance-Companies-Aug-2022.pdf"
+    },
+    {
+     "what": "CSC lists $240 per state for registration prep and $185 per state for compliance services. This comes from a search snippet.",
+     "url": "https://incspot.cscglobal.com/public/c7-01d.html"
+    },
+    {
+     "what": "Washington Secretary of State fee schedule: a $40 renewal fee and a $50 late penalty. This shows the late-fee cost of a missed renewal.",
+     "url": "https://archives.secstate.wa.gov/charities/CharitiesFeeSchedule.aspx"
+    }
+   ],
+   "competitors_found": [
+    {
+     "name": "Labyrinth Inc.",
+     "url": "https://labyrinthinc.com/nonprofit-compliance-software/",
+     "gap": "Software plus service. Essentials is $900 plus $500 per state per year, aimed at 1-3 states. This is expensive for tiny orgs and not built around many states at low cost."
+    },
+    {
+     "name": "Harbor Compliance",
+     "url": "https://www.harborcompliance.com/charitable-solicitation-license.php",
+     "gap": "Full-service with a software dashboard. Pricing is not public and it is quote-based. It also sells registered agent services, so it is the main incumbent."
+    },
+    {
+     "name": "CSC / Cogency Global / Wolters Kluwer",
+     "url": "https://www.cogencyglobal.com/charitable-solicitation-registration-b",
+     "gap": "Enterprise-oriented. Per-state prices run about $175-240 and $4,950 for all states. Poor fit for orgs with under $500k revenue."
+    },
+    {
+     "name": "Foundation Group / Bloomerang / Qgiv guides",
+     "url": "https://www.501c3.org/?p=30843",
+     "gap": "Mostly lead generation and guides. Foundation Group partners with Harbor, so it refers the work out."
+    },
+    {
+     "name": "Free renewal-tracker templates and state websites",
+     "url": "https://www.harborcompliance.com/blog/six-things-to-do-once-your-nonprofit-has-registered-for-fundraising/",
+     "gap": "Free DIY substitute that covers reminders but not form prep. This caps the price for a reminder-only product."
+    }
+   ],
+   "why_untapped": "It is only partly untapped, and the niche is crowded on both layers. Openness is low, about 3 of 7. Incumbents have software and done-for-you services. The only gap I found is price and fit for tiny orgs in 5 or more states: $175-500 per state per year versus a bookkeeper who could prep a renewal from a 990 in under an hour. No cheaper, AI-assisted renewal prep service for small orgs was found, but I did not exhaustively search Fiverr and Upwork for gig-level competitors.",
+   "payment_signal": "Nonprofits already pay $175-500 per state per year, per Labyrinth, CSC and Cogency pricing. Several vendors compete, and a comparison sheet exists. A wedge of about $75-100 per state-renewal or a flat $600-1,200 per year bundle would undercut incumbents by 50% or more. That is unproven.",
+   "how_to_reach": "r/nonprofit and r/nonprofitcanada (the Reddit pain quotes were not fetched, so they are unverified). Nonprofit Facebook groups. Local state nonprofit associations such as the NC Nonprofits conference and state council lists. TechSoup. Candid and GuideStar-based lead lists, since 990 data shows revenue and states. Search keywords such as 'charitable solicitation renewal' and 'state charity registration cost'. Donation-platform partner channels such as Givebutter and Zeffy.",
+   "how_agents_run_it": "Sell an annual subscription. The agent ingests the Form 990, builds a per-state renewal calendar, and pre-fills state renewal forms and checklists from published state requirements. It sends deadline reminders, tracks fee payments, and flags state rule changes. The customer reviews and signs, and files or pays on the state portal. A human-in-the-loop check by the customer avoids unauthorized legal advice. It does not act as registered agent or give legal opinions."
+  },
+  "gap_check": {
+   "dims": {
+    "openness": 6.0,
+    "demand": 6.5,
+    "willingness_to_pay": 6.5,
+    "reachability": 6.0
+   },
+   "competitors": [
+    {
+     "name": "Harbor Compliance",
+     "url": "https://www.harborcompliance.com/charitable-solicitation-license.php",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Labyrinth Inc.",
+     "url": "https://labyrinthinc.com/?p=29535",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "CSC Global (charitable services)",
+     "url": "https://www.cscglobal.com/service/corporate-filings/charitable-services",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Wolters Kluwer / VCorp charitable solicitation registrations",
+     "url": "https://www.wolterskluwer.com/en/expert-insights/charitable-solicitation-registration",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Cogency Global",
+     "url": "https://www.cogencyglobal.com/charitable-solicitation-registration-b",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Nolo Nonprofit Fundraising Registration digital guide (DIY)",
+     "url": "https://store.nolo.com/products/nonprofit-fundraising-registration.html",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Free renewal tracker templates (MangoApps, ContractSafe-style per-state tracking)",
+     "url": "https://www.mangoapps.com/templates/tasks/state-charitable-solicitation-registration-renewal-tracker",
+     "how_well_it_serves": "partly"
+    },
+    {
+     "name": "Pro Bono Partnership of Atlanta comparison sheet, which lists cheaper and free-help providers",
+     "url": "https://pbpatl.org/wp-content/uploads/2022/08/Comparison-of-Charitable-Solicitation-Compliance-Companies-Aug-2022.pdf",
+     "how_well_it_serves": "partly"
+    }
+   ]
+  }
+ }
+}
