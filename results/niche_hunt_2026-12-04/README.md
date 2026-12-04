@@ -12,6 +12,8 @@ Each niche was scored by two independent web researchers. A competitor hunter tr
 
 ## Scores by round
 
+The run continued overnight past round 6. See `progress.md` for the live per-round table and the run status.
+
 | Round | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
 | Median niche score | 5.03 | 4.97 | 4.88 | 4.54 | 5.06 | 4.98 |
