@@ -183,6 +183,32 @@ class MockBackend(Backend):
                "habit tracker", "chore chart", "recipe cards"]
 
     def _default(self, system, user):
+        if "COMPETITOR HUNTER" in system:
+            return json.dumps({"competitors": [{"name": "ExampleCo", "url": "https://example.com",
+                                                "how_well_it_serves": "partly"}],
+                               "openness": round(self.rng.uniform(2, 9), 1), "issues": []})
+        if "DEMAND VERIFIER" in system:
+            return json.dumps({k: round(self.rng.uniform(3, 9), 1) for k in
+                               ("demand", "willingness_to_pay", "reachability")}
+                              | {"compliant": True, "issues": ["mock issue"]})
+        if "(LESSONS)" in system:
+            return json.dumps({"lessons": [f"mock lesson {self.rng.randint(1, 99)}"]})
+        if "rewrite_playbook" in user or "Write an improved variant of the playbook" in user:
+            return user.split('"""')[1].strip() + f"\n- tactic #{self.rng.randint(1, 999)}"
+        if "list 8-10 candidate niches" in user:
+            t = self.rng.choice(self._TOPICS)
+            return json.dumps({"leads": [{"niche": f"{t} lead", "customer": "c", "evidence": "e",
+                                          "url": "https://example.org"}], "dropped": []})
+        if "Pick the two most promising" in user:
+            t = self.rng.choice(self._TOPICS)
+            n = self.rng.randint(1, 10_000)
+            return json.dumps({"niche": f"{t} niche {n}", "customer": f"{t} people {n}",
+                               "problem": f"{t} problem w{n}",
+                               "evidence": [{"what": "thread", "url": "https://example.org"}],
+                               "competitors_found": [], "why_untapped": "none fit",
+                               "payment_signal": "pay freelancers", "how_to_reach": "forum",
+                               "how_agents_run_it": "service",
+                               "notebook_update": [f"note {n}"]})
         if "GAP CHECKER" in system:
             return json.dumps({"verdict": "partly_served", "demand_verified": 6,
                                "competition_open": 5, "competitors": [

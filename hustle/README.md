@@ -18,6 +18,32 @@ The final score weights **viability at 50%**, with autonomy and execution at 25%
 
 A compliance gate fines plans involving spam, fake reviews, multiple accounts, evading bot detection, regulated advice, gambling, speculative crypto or promised income. Plans scoring at least 7 are saved to `out/ready/<slug>/` as `plan.md`, `plan.pdf` and `meta.json`.
 
+### `niche_hunt`: evolve agents that get better at finding untapped niches
+```bash
+python -m hustle.run --task niche_hunt --rounds 0 --keep-going --population 6 --max-calls 60 --wait-min 30
+python -m hustle.niche_plans --top 3      # later: full plans for the best niches
+```
+Scoring finished business plans proved noisy, and it said little about *how* an idea was found. Here the unit of work is the **niche itself**, and evolution acts on how agents hunt for niches.
+
+**What an agent's strategy is made of:**
+- **Playbook (the strategy):** a structured research method with five sections: SOURCES TO MINE, SIGNALS THAT COUNT, KILL RULES, COMPETITOR HUNT and PICKING. The 6 seed playbooks each start from a different source. Mutation rewrites the tactics section by section, using the parent's notebook and checker feedback.
+- **Lab notebook:** each agent keeps notes across rounds (the last 40 lines). Each turn adds the agent's own lessons plus a line written by the harness with what the checkers actually found, which the agent can't alter. Children inherit their parent's last 25 lines.
+- **Shared lessons:** after each round, one call turns every check into at most 15 general lessons about where and how to look. Every agent sees them.
+
+**Each turn has two stages:**
+1. **Scan:** the agent searches broadly for 8–10 leads, each with evidence.
+2. **Dig:** it digs deep into the best two (competitor searches, pricing, signs of payment, how to reach the customers) and picks one.
+
+**Scoring** uses two independent web checks:
+- An adversarial **COMPETITOR HUNTER** whose only job is to find what already serves the niche. It rates how open the market is (openness).
+- A **DEMAND VERIFIER** that checks the evidence for demand, willingness to pay and reachability, and also checks compliance.
+
+The score is a weighted **geometric** mean, so one weak dimension sinks the niche: openness 35%, demand 25%, willingness to pay 25%, reachability 15%. The novelty penalty applies against earlier niches. Niches scoring 7 or more are saved to `out/niches/<slug>/niche.json`.
+
+**Cost:** about 4 calls per turn plus 1 per round. With 6 agents that's about 25 calls a round.
+
+**Plans for the best niches:** `hustle.niche_plans` writes full plans on top of the top niches and their checks, and judges them as `online_venture` plans with market research. Plans go to `<state-dir>/plans/` and `out/ready/<slug>-plan/`.
+
 ### `scouted_venture`: research first, then plan
 ```bash
 python -m hustle.run --task scouted_venture --rounds 0 --keep-going --population 6 --max-calls 60 --wait-min 30

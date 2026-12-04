@@ -112,7 +112,7 @@ class Config:
 class Agent:
     def __init__(self, id, harness, parent_id, birth_round, balance,
                  alive=True, history=None, real_revenue=0.0, build_bonus=0.0,
-                 refine_bonus=0.0):
+                 refine_bonus=0.0, notebook=None):
         self.id = id
         self.harness = harness
         self.parent_id = parent_id
@@ -123,6 +123,7 @@ class Agent:
         self.real_revenue = real_revenue
         self.build_bonus = build_bonus   # best build score of this agent's plans
         self.refine_bonus = refine_bonus # best refined score of this agent's plans
+        self.notebook = notebook or []   # niche_hunt: the agent's research notes
 
     @property
     def n_tasks(self):
@@ -150,7 +151,7 @@ class Agent:
                     birth_round=self.birth_round, balance=self.balance,
                     alive=self.alive, history=self.history,
                     real_revenue=self.real_revenue, build_bonus=self.build_bonus,
-                    refine_bonus=self.refine_bonus)
+                    refine_bonus=self.refine_bonus, notebook=self.notebook)
 
 
 @dataclass
@@ -161,6 +162,7 @@ class State:
     round_done: int = 0
     next_id: int = 1
     calls_total: int = 0
+    lessons: list = field(default_factory=list)     # shared lessons (niche_hunt)
     created: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
     # -- persistence ------------------------------------------------------
@@ -171,7 +173,7 @@ class State:
             "cfg": asdict(self.cfg), "agents": [a.to_dict() for a in self.agents],
             "catalogue": self.catalogue, "round_done": self.round_done,
             "next_id": self.next_id, "calls_total": self.calls_total,
-            "created": self.created}, indent=1))
+            "lessons": self.lessons, "created": self.created}, indent=1))
         tmp.replace(p)
 
     @classmethod
@@ -181,7 +183,7 @@ class State:
         cfg = Config(**{k: v for k, v in d["cfg"].items() if k in known})
         s = cls(cfg=cfg, catalogue=d["catalogue"], round_done=d["round_done"],
                 next_id=d["next_id"], calls_total=d.get("calls_total", 0),
-                created=d.get("created", ""))
+                lessons=d.get("lessons", []), created=d.get("created", ""))
         s.agents = [Agent(**a) for a in d["agents"]]
         return s
 
@@ -207,7 +209,17 @@ System prompt:
 """
 
 
-def mutate(llm, cfg, parent_harness, feedback=None):
+NOTEBOOK_KEEP = 40      # notebook lines an agent keeps
+NOTEBOOK_INHERIT = 25   # notebook lines a child inherits
+
+
+def mutate(llm, cfg, parent_harness, feedback=None, task=None, notebook=None):
+    if task is not None and hasattr(task, "mutation_prompt"):
+        text = llm.complete("", task.mutation_prompt(parent_harness, feedback or [],
+                                                     notebook or []),
+                            cfg.mutation_model, temperature=cfg.mutation_temperature,
+                            max_tokens=4000)
+        return text.strip().strip('"').strip("'").strip() or parent_harness
     if feedback:
         prompt = INFORMED_MUTATION_TEMPLATE.format(
             parent=parent_harness, feedback="\n".join(f"- {f}" for f in feedback))
@@ -278,8 +290,12 @@ class Engine:
             else:
                 harness = self.task.ancestor
             feedback = self.parent_feedback(parent) if (parent and cfg.informed_mutation) else []
-            child = self.new_agent(mutate(self.llm, cfg, harness, feedback),
+            child = self.new_agent(mutate(self.llm, cfg, harness, feedback, self.task,
+                                          parent.notebook if parent else None),
                                    parent.id if parent else None, birth_round)
+            if parent and parent.notebook:
+                child.notebook = ([f"(inherited from a{parent.id:03d})"]
+                                  + parent.notebook[-NOTEBOOK_INHERIT:])
             src = ('a%03d' % parent.id) if parent else 'ancestor'
             self.log(f"  ++ a{child.id:03d} from {src}{' (informed)' if feedback else ''}: "
                      f"\"{' '.join(child.harness.split())[:70]}...\"")
@@ -343,9 +359,15 @@ class Engine:
         self.log(f"\n=== ROUND {r}/{cfg.rounds if cfg.rounds > 0 else 'inf'}  living={len(self.s.living)}  "
                  f"to attempt={len(todo)} ===")
         relative = self.relative
+        round_results = []
         for agent in todo:
-            ctx = {"catalogue": self.s.catalogue, "round": r}
+            ctx = {"catalogue": self.s.catalogue, "round": r,
+                   "notebook": agent.notebook, "lessons": self.s.lessons}
             att = self.task.attempt(self.llm, agent.harness, ctx)
+            round_results.append((agent.id, att))
+            if hasattr(self.task, "notebook_lines"):
+                agent.notebook = (agent.notebook
+                                  + self.task.notebook_lines(att, r))[-NOTEBOOK_KEEP:]
             if relative and att.compliant:
                 att.profit = None          # settled against the round median below
             else:
@@ -384,6 +406,8 @@ class Engine:
             self.log(f"  a{agent.id:03d} {mark} score={att.score:4.2f} "
                      f"profit={profit:>7} bal={agent.balance:+7.0f}  {title[:40]}"
                      + (f"  [{kind[0]} / {kind[1]}]" if kind else ""))
+            if hasattr(self.task, "describe"):
+                self.log(f"        {self.task.describe(att)}")
             gc = (att.artifact or {}).get("gap_check")
             if gc:
                 gap = str(((att.artifact or {}).get("opportunity") or {}).get("problem", ""))
@@ -395,6 +419,10 @@ class Engine:
 
         if relative:
             self.settle(r)
+        if hasattr(self.task, "after_round") and round_results:
+            self.s.lessons = self.task.after_round(self.llm, round_results, self.s.lessons)
+            self.log(f"  lessons: {len(self.s.lessons)} shared")
+            self._checkpoint()
         for agent in self.s.living:
             if agent.balance < 0:
                 agent.alive = False
