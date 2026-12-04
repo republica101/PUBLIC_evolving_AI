@@ -845,3 +845,16 @@ def test_niche_prompts_push_finding_over_filtering():
     llm = MockBackend(responder=lambda s, u: seen.append(u) or '{"lessons": ["x"]}')
     assert task.after_round(llm, [(1, lo), (2, hi)], []) == ["x"]
     assert seen[0].index("HIGH") < seen[0].index("LOW") and "FINDING lessons" in seen[0]
+
+
+def test_niche_willingness_to_pay_needs_visible_payment_evidence():
+    from hustle.tasks.niche_hunt import NicheHuntTask
+    seen = []
+    task = NicheHuntTask(Config())
+    att = task.attempt(MockBackend(responder=niche_responder(seen=seen)), "P", {"catalogue": []})
+    dig = next(u for _, u in seen if "Pick the two most promising" in u)
+    ver = next(u for s, u in seen if "DEMAND VERIFIER" in s)
+    assert "payment_evidence" in dig and "VISIBLE PAYMENT" in dig
+    assert "payment_evidence_confirmed" in ver and "0-2: no confirmed payment evidence" in ver
+    assert att.breakdown["checks"]["payment_confirmed"] == []
+    assert "0 confirmed payment proofs" in task.notebook_lines(att, 1)[0]

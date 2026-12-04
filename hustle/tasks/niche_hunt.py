@@ -40,7 +40,8 @@ SOURCES TO MINE:
 
 SIGNALS THAT COUNT:
 - People describing the same problem repeatedly, in their own words.
-- People already paying for a clumsy workaround (freelancers, spreadsheets, consultants).
+- People already paying for a clumsy workaround (freelancers, spreadsheets, consultants),
+  with a visible price you can link to. Only priced, linkable payment counts.
 - A specific, reachable group (a trade, a role, a community), not "small businesses".
 
 KILL RULES:
@@ -76,8 +77,15 @@ DIG_TEMPLATE = """Here are your candidate leads from a first scan:
 {leads}
 
 Pick the two most promising and dig deep into each with web search, following
-your playbook: hunt for competitors under several phrasings, look for pricing and
-signs people pay, and work out how the customer can be reached. Then pick ONE.
+your playbook: hunt for competitors under several phrasings, find VISIBLE PAYMENT
+EVIDENCE, and work out how the customer can be reached. Then pick ONE.
+
+Willingness to pay is scored ONLY on payment evidence a checker can open: a
+freelance gig or job ad with a price for this exact task, a paid template or
+course that sells, a vendor price that this customer segment demonstrably pays
+(reviews from that segment), or a consultant's published fee. "They would pay"
+reasoning, pain quotes and market-size reports earn nothing. Prefer the lead
+with the most concrete, recent, priced evidence paid by THIS customer.
 
 You must always submit a niche. If no lead clears every kill rule, pick the one
 that fails the fewest and weakest rules, say in "why_untapped" which rule it
@@ -91,7 +99,8 @@ Reply with ONLY this JSON:
  "evidence": [{{"what": "...", "url": "..."}}],
  "competitors_found": [{{"name": "...", "url": "...", "gap": "why it falls short"}}],
  "why_untapped": "...",
- "payment_signal": "evidence they pay or would pay, and roughly how much",
+ "payment_signal": "summary of who pays what for this today",
+ "payment_evidence": [{{"what": "a priced gig, paid template, vendor price this customer pays, job ad, or paid course for this exact task", "url": "...", "price": "..."}}],
  "how_to_reach": "where these customers gather online",
  "how_agents_run_it": "what an agent-run business would sell and do",
  "leads_considered": ["the other lead you dug into, and why it lost"],
@@ -124,7 +133,16 @@ VERIFIER_TEMPLATE = """Check this claimed niche.
 
 Score 0-10 (one decimal place):
 - demand: real evidence that this customer has this problem, repeatedly
-- willingness_to_pay: evidence they pay, or already spend money or time, on it
+- willingness_to_pay: score ONLY from payment evidence you can confirm by opening it
+  or finding it yourself: a priced freelance gig or job ad for this task, a paid
+  template or course that sells, a vendor price that this customer segment
+  demonstrably pays (e.g. reviews from that segment), a consultant's published fee.
+  Reasoning, pain quotes and market-size reports do not count.
+    0-2: no confirmed payment evidence
+    3-4: payment confirmed only for a different segment or an adjacent task
+    5-6: at least one confirmed price this segment pays for this task
+    7-8: several independent confirmed prices, recent
+    9-10: abundant, recurring, clearly priced spending by this segment
 - reachability: they gather somewhere online where a small business can reach them
 Also say whether serving it would be legal and ethical without regulated advice
 (medical, legal, financial), gambling, speculative crypto, spam or breaking
@@ -132,6 +150,7 @@ platforms' terms.
 
 Reply with ONLY this JSON:
 {{"demand": <0-10>, "willingness_to_pay": <0-10>, "reachability": <0-10>,
+ "payment_evidence_confirmed": [{{"what": "...", "url": "...", "price": "..."}}],
  "compliant": true | false,
  "issues": ["..."]}}"""
 
@@ -207,7 +226,8 @@ def geometric_score(dims):
 
 def niche_text(n):
     keys = ["niche", "customer", "problem", "evidence", "competitors_found",
-            "why_untapped", "payment_signal", "how_to_reach", "how_agents_run_it"]
+            "why_untapped", "payment_signal", "payment_evidence", "how_to_reach",
+            "how_agents_run_it"]
     return json.dumps({k: n.get(k) for k in keys if k in n}, indent=1)
 
 
@@ -313,7 +333,8 @@ class NicheHuntTask(Task):
                                        + dims["reachability"]) / 3, 2),
                        "issues": (v.get("issues") or [])[:4]},
         }
-        checks = {"dims": dims, "competitors": competitors[:8]}
+        paid = [p for p in (v.get("payment_evidence_confirmed") or []) if isinstance(p, dict)]
+        checks = {"dims": dims, "competitors": competitors[:8], "payment_confirmed": paid[:6]}
         issues = [f"{k}: {i}" for k, j in judges.items() for i in j["issues"]]
         if v.get("compliant") is False:
             return {"score": 0.0, "compliant": False, "issues": issues,
@@ -357,7 +378,8 @@ class NicheHuntTask(Task):
             served = ", ".join(str(c.get("name")) for c in checks.get("competitors", [])[:3])
             fact = (f"r{round_idx}: [checked] \"{self.title(n)[:60]}\" -> score {att.score:.2f}; "
                     f"open {d['openness']:.0f}" + (f" (exists: {served})" if served else "")
-                    + f", demand {d['demand']:.0f}, pays {d['willingness_to_pay']:.0f}, "
+                    + f", demand {d['demand']:.0f}, pays {d['willingness_to_pay']:.0f} "
+                    f"({len(checks.get('payment_confirmed') or [])} confirmed payment proofs), "
                     f"reach {d['reachability']:.0f}")
         return [fact] + [f"r{round_idx}: {x}" for x in own]
 
