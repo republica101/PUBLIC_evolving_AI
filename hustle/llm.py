@@ -189,7 +189,7 @@ class MockBackend(Backend):
                                "openness": round(self.rng.uniform(2, 9), 1), "issues": []})
         if "DEMAND VERIFIER" in system:
             return json.dumps({k: round(self.rng.uniform(3, 9), 1) for k in
-                               ("demand", "willingness_to_pay", "reachability")}
+                               ("demand", "pays_direct", "pays_adjacent", "reachability")}
                               | {"compliant": True, "issues": ["mock issue"]})
         if "(LESSONS)" in system:
             return json.dumps({"lessons": [f"mock lesson {self.rng.randint(1, 99)}"]})

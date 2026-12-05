@@ -52,3 +52,19 @@ python -m hustle.run --task niche_hunt --resume --state-dir <state-dir>
 ```
 
 The full state directory wasn't saved here.
+
+## Overnight continuation (rounds 7–19)
+
+The run continued overnight with 6 agents. From round 9 on, willingness to pay was scored only on payment evidence the checker could open. A watchdog stopped it after round 19 on a plateau: the best 3-round median (5.11, rounds 12–14) wasn't beaten for 5 rounds, and no niche reached 6.5. `progress.md` has the per-round table.
+
+**Why it plateaued:**
+- **One pattern took over.** The shared lessons converged on "rejection-prone gate tasks", and by the end every agent hunted platform suspension and rejection fixes (Amazon, KDP, Google Ads, Apple, Chrome, Microsoft). These have real demand but are already served by gigs, attorneys and dedicated services. Openness fell to 3.7 in round 19.
+- **Open niches lacked direct payment proof,** so willingness to pay scored 3–4 there.
+- **Replacements came mostly from one or two parents.**
+
+**Best new finds:**
+- Microsoft Partner Center verification fix: 6.08
+- KDP suspension appeal pack: 6.06, with 2 confirmed payment proofs
+- GSA Schedule offer pre-check: 6.00
+
+The next run (`results/niche_hunt_2026-12-05/`) adds three fixes: sector territories, a spread rule for lessons with diverse parents, and capped credit for adjacent payment evidence.

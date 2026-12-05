@@ -50,6 +50,7 @@ class Config:
     starting_balance: float = 150.0
     burn_in_tasks: int = 1
     parent_top_k: int = 3
+    max_children_alive: int = 2   # a parent with this many living children is skipped
     mutation_temperature: float = 1.0
     gen_temperature: float = 1.0
 
@@ -268,7 +269,7 @@ class Engine:
         self._checkpoint()
         return a
 
-    def choose_parent(self, rng):
+    def choose_parent(self, rng, exclude=()):
         cfg = self.s.cfg
         pool = sorted((a for a in self.s.agents
                        if (a.alive or a.real_revenue > 0 or a.build_bonus > 0
@@ -276,12 +277,22 @@ class Engine:
                        and len(a.settled) >= cfg.burn_in_tasks),
                       key=lambda a: a.fitness(cfg.sales_weight, cfg.build_weight),
                       reverse=True)
+        allowed = [a for a in pool if a.id not in exclude]
+        pool = allowed or pool          # fall back rather than refuse to breed
         return rng.choice(pool[:cfg.parent_top_k]) if pool else None
+
+    def living_children(self, parent_id):
+        return sum(1 for a in self.s.living if a.parent_id == parent_id)
 
     def refill(self, birth_round, rng):
         cfg = self.s.cfg
+        used = set()                    # parents already used in this refill
         while len(self.s.living) < cfg.population:
-            parent = self.choose_parent(rng)
+            busy = {a.id for a in self.s.agents
+                    if self.living_children(a.id) >= cfg.max_children_alive}
+            parent = self.choose_parent(rng, exclude=used | busy)
+            if parent:
+                used.add(parent.id)
             if parent:
                 harness = parent.harness
             elif hasattr(self.task, "ancestors"):   # varied seeds, e.g. one lens each
@@ -290,9 +301,13 @@ class Engine:
             else:
                 harness = self.task.ancestor
             feedback = self.parent_feedback(parent) if (parent and cfg.informed_mutation) else []
-            child = self.new_agent(mutate(self.llm, cfg, harness, feedback, self.task,
-                                          parent.notebook if parent else None),
-                                   parent.id if parent else None, birth_round)
+            new_harness = mutate(self.llm, cfg, harness, feedback, self.task,
+                                 parent.notebook if parent else None)
+            if hasattr(self.task, "assign_territory"):   # send each child to fresh ground
+                new_harness = self.task.assign_territory(
+                    new_harness, [a.harness for a in self.s.living],
+                    [a.harness for a in self.s.agents])
+            child = self.new_agent(new_harness, parent.id if parent else None, birth_round)
             if parent and parent.notebook:
                 child.notebook = ([f"(inherited from a{parent.id:03d})"]
                                   + parent.notebook[-NOTEBOOK_INHERIT:])

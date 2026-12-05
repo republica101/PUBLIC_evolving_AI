@@ -687,10 +687,11 @@ def test_scouted_seeding_lenses_and_gap_feedback(tmp_path):
 
 # --- niche hunting -----------------------------------------------------------
 
-def niche_responder(dims=(6, 6, 6, 6), seen=None, compliant=True, forged=False):
-    """openness, demand, willingness_to_pay, reachability."""
+def niche_responder(dims=(6, 6, 6, 6), seen=None, compliant=True, forged=False,
+                    adjacent=0, bad_json=0):
+    """openness, demand, pays_direct, reachability; bad_json = unreadable DIG replies first."""
     seen = seen if seen is not None else []
-    n = {"i": 0}
+    n = {"i": 0, "bad": bad_json}
 
     def respond(system, user):
         seen.append((system, user))
@@ -700,6 +701,9 @@ def niche_responder(dims=(6, 6, 6, 6), seen=None, compliant=True, forged=False):
             return json.dumps({"leads": [{"niche": "L", "customer": "c", "evidence": "e",
                                           "url": "https://x.example"}], "dropped": []})
         if "Pick the two most promising" in user:
+            if n["bad"]:
+                n["bad"] -= 1
+                return "sorry, here are my thoughts in prose"
             n["i"] += 1
             out = {"niche": f"Niche {n['i']} zq{n['i']}", "customer": f"cust{n['i']}",
                    "problem": f"prob{n['i']}", "evidence": [{"what": "w", "url": "u"}],
@@ -711,7 +715,8 @@ def niche_responder(dims=(6, 6, 6, 6), seen=None, compliant=True, forged=False):
             return json.dumps({"openness": dims[0], "competitors": [{"name": "RivalZ"}],
                                "issues": []})
         if "DEMAND VERIFIER" in system:
-            return json.dumps({"demand": dims[1], "willingness_to_pay": dims[2],
+            return json.dumps({"demand": dims[1], "pays_direct": dims[2],
+                               "pays_adjacent": adjacent,
                                "reachability": dims[3], "compliant": compliant,
                                "issues": ["thin"]})
         if "(LESSONS)" in system:
@@ -768,7 +773,7 @@ def test_niche_notebook_inheritance_lessons_and_mutation(tmp_path):
     assert any("Write an improved variant of the playbook" in u for _, u in seen)
     for a in state.agents:
         a.alive = False
-    eng.choose_parent = lambda rng: a1
+    eng.choose_parent = lambda rng, exclude=(): a1
     eng.refill(3, random.Random(0))
     kid = state.agents[-1]
     assert kid.parent_id == a1.id and kid.notebook[0] == f"(inherited from a{a1.id:03d})"
@@ -858,3 +863,76 @@ def test_niche_willingness_to_pay_needs_visible_payment_evidence():
     assert "payment_evidence_confirmed" in ver and "0-2: no confirmed payment evidence" in ver
     assert att.breakdown["checks"]["payment_confirmed"] == []
     assert "0 confirmed payment proofs" in task.notebook_lines(att, 1)[0]
+
+
+def test_niche_ancestors_get_distinct_territories_and_children_get_fresh_ones():
+    from hustle.tasks.niche_hunt import NicheHuntTask, TERRITORIES, territory_of
+    task = NicheHuntTask(Config())
+    seeds = task.ancestors(6)
+    terrs = [territory_of(h) for h in seeds]
+    assert len(set(terrs)) == 6 and all(t in TERRITORIES for t in terrs)
+    child = task.assign_territory(seeds[0] + "\n- new tactic", seeds[:5], seeds)
+    assert territory_of(child) not in terrs[:5] and "- new tactic" in child
+    assert child.count("TERRITORY:") == 1
+    # a harness that lost the line gets one back
+    fixed = task.assign_territory("Opening line.\n\nPLAYBOOK\n- x", [], [])
+    assert territory_of(fixed) == TERRITORIES[0] and "PLAYBOOK" in fixed
+
+
+def test_niche_mutation_prompt_keeps_territory_and_lessons_require_spread():
+    from hustle.tasks.niche_hunt import NicheHuntTask, LESSONS_TEMPLATE
+    task = NicheHuntTask(Config())
+    p = task.mutation_prompt(task.ancestors(1)[0], [], [])
+    assert "TERRITORY line exactly as given" in p and "TERRITORY:" in p
+    assert "more than 2 lessons" in LESSONS_TEMPLATE and "at least 4 different kinds" in LESSONS_TEMPLATE
+
+
+def test_refill_spreads_parents_and_caps_living_children(tmp_path):
+    from hustle.tasks.niche_hunt import NicheHuntTask, territory_of
+    cfg = Config(backend="mock", task="niche_hunt", population=6, rounds=1,
+                 burn_in_tasks=0, parent_top_k=3)
+    state = State(cfg=cfg)
+    task = NicheHuntTask(cfg)
+    eng = Engine(state, task, MockBackend(responder=niche_responder()),
+                 tmp_path / "s", tmp_path / "o", log=lambda *_: None)
+    rng = random.Random(0)
+    eng.refill(0, rng)
+    founders = list(state.living)
+    assert len({territory_of(a.harness) for a in founders}) == 6
+    for a, f in zip(founders, [9, 8, 7, 1, 1, 1]):      # three strong, three to replace
+        a.balance = f
+        a.history = [{"round": 1, "score": f, "profit": f}]
+    for a in founders[3:]:
+        a.alive = False
+    eng.refill(2, rng)
+    kids = [a for a in state.living if a.birth_round == 2]
+    assert len(kids) == 3 and len({k.parent_id for k in kids}) == 3
+    assert len({territory_of(a.harness) for a in state.living}) == 6
+    # with only one possible parent the population still refills, capped parents fall back
+    assert all(eng.living_children(a.id) <= cfg.max_children_alive for a in founders)
+
+
+def test_niche_adjacent_payment_counts_but_is_capped():
+    from hustle.tasks.niche_hunt import NicheHuntTask, willingness, ADJACENT_CAP
+    assert willingness(2, 9) == ADJACENT_CAP == 6.5
+    assert willingness(7, 3) == 7 and willingness(3, 5) == 5
+    task = NicheHuntTask(Config())
+    att = task.attempt(MockBackend(responder=niche_responder((7, 6, 2, 7), adjacent=6)),
+                       "P", {"catalogue": []})
+    d = att.breakdown["checks"]
+    assert d["dims"]["willingness_to_pay"] == 6 and d["pay_detail"]["pays_direct"] == 2
+    assert "(adj)" in task.describe(att) and "(adj)" in task.notebook_lines(att, 1)[0]
+    direct = task.attempt(MockBackend(responder=niche_responder((7, 6, 6, 7))), "P",
+                          {"catalogue": []})
+    assert "(adj)" not in task.describe(direct)
+
+
+def test_niche_dig_retries_once_on_unreadable_reply():
+    from hustle.tasks.niche_hunt import NicheHuntTask
+    seen = []
+    task = NicheHuntTask(Config())
+    att = task.attempt(MockBackend(responder=niche_responder(seen=seen, bad_json=1)), "P",
+                       {"catalogue": []})
+    digs = [u for _, u in seen if "Pick the two most promising" in u]
+    assert len(digs) == 2 and "could not be read" in digs[1]
+    assert att.artifact and att.compliant and att.score > 0

@@ -28,15 +28,22 @@ Scoring finished business plans proved noisy, and it said little about *how* an 
 **What an agent's strategy is made of:**
 - **Playbook (the strategy):** a structured research method with five sections: SOURCES TO MINE, SIGNALS THAT COUNT, KILL RULES, COMPETITOR HUNT and PICKING. The 6 seed playbooks each start from a different source. Mutation rewrites the tactics section by section, using the parent's notebook and checker feedback.
 - **Lab notebook:** each agent keeps notes across rounds (the last 40 lines). Each turn adds the agent's own lessons plus a line written by the harness with what the checkers actually found, which the agent can't alter. Children inherit their parent's last 25 lines.
-- **Shared lessons:** after each round, one call turns every check into at most 15 general lessons about where and how to look. Every agent sees them.
+- **Shared lessons:** after each round, one call turns every check into at most 15 general lessons about where and how to look. Every agent sees them. No single kind of opportunity may fill more than 2 lessons, and the finding lessons must cover at least 4 kinds.
+- **Territory:** each playbook has a fixed `TERRITORY:` line naming one of 12 customer sectors (trades, clinic admin, farms, schools, local government and so on). Mutation keeps it; the engine sets it. A replacement inherits its parent's tactics but is sent to a sector no living agent holds, so the population can't all crowd into one market.
+
+**Keeping the population diverse.** A first 19-round run plateaued because every agent converged on one pattern (appeals for platform rejections), which turned out to be crowded. Besides territories and the lesson spread rule:
+- Replacements in one round come from different parents where possible.
+- A parent with 2 living children isn't picked again (`max_children_alive`).
 
 **Each turn has two stages:**
-1. **Scan:** the agent searches broadly for 8–10 leads, each with evidence.
-2. **Dig:** it digs deep into the best two (competitor searches, pricing, signs of payment, how to reach the customers) and picks one.
+1. **Scan:** the agent searches broadly for 8–10 leads inside its territory, each with evidence.
+2. **Dig:** it digs deep into the best two (competitor searches, pricing, signs of payment, how to reach the customers) and picks one. An unreadable reply gets one retry.
 
 **Scoring** uses two independent web checks:
 - An adversarial **COMPETITOR HUNTER** whose only job is to find what already serves the niche. It rates how open the market is (openness).
 - A **DEMAND VERIFIER** that checks the evidence for demand, willingness to pay and reachability, and also checks compliance.
+  - Willingness to pay counts only payment evidence it can open. **Direct** proof (this customer pays for this task) counts in full.
+  - **Adjacent** proof (this customer pays for a neighbouring task, or a similar segment pays for this one) counts up to 6.5. Logs mark such scores `pays 6.0 (adj)`.
 
 The score is a weighted **geometric** mean, so one weak dimension sinks the niche: openness 35%, demand 25%, willingness to pay 25%, reachability 15%. The novelty penalty applies against earlier niches. Niches scoring 7 or more are saved to `out/niches/<slug>/niche.json`.
 
